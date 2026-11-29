@@ -29,10 +29,21 @@ roads are hairlines, and eight administrative quarters are drawn as hatched enve
 their own caseload. Two sensor sites sit physically in the city (SOC-1 command centre, SOC-2 port
 sensor).
 
-The plate is a hand-digitised schematic at ~23 × 33 km, projected plate carrée with the cosine
-latitude correction so the city reads at true shape. It is deliberately *not* a street atlas: it
-is an engraved console diagram. Quarters are indicative envelopes, not cadastral boundaries, and
-the UI says so.
+The plate is a **density drawing**, not an outline map. Deterministic stippling carries the
+built-up area — dot density rises toward the centre and thickens along the arterial corridors — so
+the city has texture rather than a handful of floating shapes. Quarters are markers on that
+texture, sized by engagement volume and coloured by the dominant actor class, with labels pushed
+radially outward from the dense core and collision-resolved so the centre never stacks three names.
+Everything drawn on land is clipped to the traced shoreline, so nothing spills into the Bay.
+
+Projected plate carrée with the cosine latitude correction at ~20 × 28 km, so the city reads at
+true shape, and the 5 km scale bar is derived from the projection rather than eyeballed. The shore,
+the Cooum, the Adyar and the Buckingham Canal follow their actual courses; road alignments are
+approximate and the UI says so. Sensor coverage rings are real 5 km and 10 km radii.
+
+The plate was checked as a raster in both registers before shipping — a first attempt put the city
+in a corner of an empty page with the coastline as a straight diagonal, which looked plausible in
+code and wrong on screen.
 
 Everything else follows from the location: the clock is IST throughout, activity profiles bin by
 IST hour, sensor sites are Tamil Nadu plus regional, and case files route to CB-CID Cyber Crime
