@@ -1,1 +1,177 @@
-# agentic-honeypot
+# HONEYNET/OPS — Agentic Honeypot Grid
+
+**An agentic AI-powered network of interactive honeypots for cybercrime suspect identification and profiling.**
+
+HONEYNET/OPS deploys a fleet of instrumented decoy services, each driven by an autonomous
+LLM-style deception agent that role-plays a believable insider persona. Adversaries are lured
+into extended conversations, and every utterance is mined — in real time — for tooling, TTPs,
+crypto wallets, OPSEC failures and behavioural tells. A second agent correlates those artefacts
+across sessions into **persistent human-operator dossiers** with an explicit, auditable
+attribution confidence, and a third packages the result as **law-enforcement case files**.
+
+Built with **Next.js 15, React 19, TypeScript (strict) and Tailwind CSS v4**, with a Zustand
+simulation engine driving live traffic, agent reasoning traces and attribution in the browser.
+
+---
+
+## Quick start
+
+```bash
+npm install
+npm run dev
+```
+
+Open **http://localhost:3000**.
+
+```bash
+npm run build && npm start   # production build
+npm run typecheck            # strict type check
+```
+
+No API keys, database or external services are required — the app ships with a deterministic,
+seeded synthetic dataset so every screen is populated on first load.
+
+---
+
+## Why this exists
+
+Traditional honeypots are passive: they log a port scan and a failed password. Modern
+adversaries are *interactive* — hands-on-keyboard affiliates, insider threats and APTs who probe,
+negotiate and adapt. That interaction is the richest intelligence opportunity in the network, but
+it only unlocks if something can hold a conversation convincingly enough to keep them talking.
+
+HONEYNET/OPS flips the model: **the honeypot is an agent.** It doesn't just record the attacker,
+it engages, provokes and profiles them.
+
+---
+
+## The agent mesh
+
+| Agent | Role | What it does |
+|---|---|---|
+| **ORCHESTRA** | Orchestrator | Allocates personas and engagement budget, sequences work, escalates sessions |
+| **MIRAGE** | Deception actor | Role-plays a believable insider in real time; improvises inside guardrails |
+| **PROFILER** | Behavioural analyst | Extracts skill, intent, locale, cadence and traits from every utterance |
+| **NEXUS** | Correlator | Clusters sessions into persistent operators using tooling/wallet/cadence pivots |
+| **SENTRY** | Threat intel | Enriches with MITRE ATT&CK, ASN reputation, sanctions screening |
+| **GUARDIAN** | Safety & legal | Blocks allowlisted traffic, enforces scope, redacts PII, seals evidence |
+
+In the UI, each agent exposes its **live reasoning trace**, autonomy level and accuracy.
+
+---
+
+## Screens
+
+| Route | Purpose |
+|---|---|
+| `/` | Mission control — KPIs, global attack map, top actors, live stream |
+| `/honeypots` | Decoy fleet — persona health, deception fidelity, inbound probe log |
+| `/sessions` | **Engagement console** — read the transcript, see detections form, inject turns |
+| `/suspects` | **Suspect dossiers** — attribution, behavioural traits, confidence factors |
+| `/agents` | Agent mesh — reasoning traces, autonomy policy, collaboration graph |
+| `/campaigns` | Correlated multi-session adversary operations |
+| `/cases` | Law-enforcement case files with exportable evidence packages |
+| `/intel` | Threat geography, hostile ASNs, MITRE coverage, crypto-crime watchlist |
+| `/audit` | Hash-chained audit trail of every agent decision |
+| `/settings` | Rules of engagement, autonomy limits, simulation control |
+
+### Interactive highlights
+
+- **Live engagement console** (`/sessions`) — the transcript streams in real time. You can
+  *direct the deception agent mid-engagement* or *simulate the next adversary turn* and watch
+  the profiler re-score the session.
+- **Attribution, not magic** — every dossier shows a **confidence factor breakdown** (tooling
+  match, keystroke cadence, locale bundle, infrastructure reuse, wallet linkage) so an
+  investigator can audit exactly why the link was made.
+- **Suspect identification** — callsigns, aliases, estimated origin/timezone, activity-hour
+  profile, input-artefact fingerprint (e.g. Pinyin IME, ЙЦУКЕН layout residuals).
+- **Case export** — downloads a JSON evidentiary package with subject artefacts and integrity
+  notice.
+- **Pause / speed control** — freeze the grid or run it at 0.5×–4× from the top bar.
+
+---
+
+## How attribution works
+
+Each session yields a **fingerprint bundle**:
+
+- `toolHash` — deterministic hash of the observed tooling/TTP bundle
+- tooling versions, MITRE ATT&CK technique IDs, C2 indicators
+- crypto wallet addresses (Monero / USDT-TRC20 / BTC / ETH)
+- anonymiser class (Tor / VPN / residential proxy / none)
+- locale + keyboard/IME input artefacts
+- keystroke cadence and typo rate telemetry
+
+Sessions are clustered when bundles collide. Confidence is a weighted combination of the factors
+above plus behavioural consistency across repeated engagements — capped, never binary, and
+always explained in the UI. A single, unlinked session is explicitly marked **unattributed**.
+
+---
+
+## Project structure
+
+```
+src/
+├── app/
+│   ├── layout.tsx              # shell: sidebar, topbar, sim engine, toaster
+│   ├── page.tsx                # mission control
+│   ├── honeypots/ sessions/ suspects/ agents/
+│   ├── campaigns/ cases/ intel/ audit/ settings/
+│   └── api/health/ api/dataset/ # JSON endpoints (verifiable without a browser)
+├── components/
+│   ├── shell/                  # Sidebar, Topbar, SimEngine, Toaster
+│   ├── ui/                     # primitives: Panel, Meter, Radial, charts, Boot
+│   ├── Cards.tsx               # shared rows/stat/event components
+│   ├── WorldMap.tsx            # SVG world map w/ d3-geo projection + attack arcs
+│   └── EngagementConsole.tsx   # the interactive honeypot chat console
+├── data/
+│   ├── attacks.ts              # archetypes, behaviour scripts, intents
+│   └── geo.ts                  # attacker egress nodes + sensor sites
+└── lib/
+    ├── types.ts                # domain model
+    ├── generator.ts            # seeded dataset synthesis + scoring
+    ├── store.ts                # Zustand simulation engine
+    ├── network.ts random.ts    # IP/fingerprint synthesis, deterministic PRNG
+    └── utils.ts
+```
+
+### Adding a new adversary archetype
+
+1. Add an entry to `ARCHETYPES` in `src/data/attacks.ts` (skill, intents, tooling, TTPs, locales).
+2. Add a behaviour script to `ATTACK_SCRIPTS` — each step declares the detections it reveals.
+3. That's it. The generator, profiler scoring, UI filters and campaigns pick it up automatically.
+
+---
+
+## API
+
+| Endpoint | Description |
+|---|---|
+| `GET /api/health` | Liveness, agent roster, guardian state |
+| `GET /api/dataset` | Full seeded dataset (10k-ish JSON: services, sessions, dossiers, cases) |
+
+---
+
+## Safety & legal posture
+
+This is a **defensive, demonstration** system. The decoy agents may misdirect, delay and
+role-play, but by design **never** threaten, extort, insult or provide capability uplift. The
+`GUARDIAN` agent models the enforcement of those constraints, along with scope checks for
+allowlisted researchers and PII redaction on export.
+
+> ⚠️ **All suspects, IP addresses, wallet addresses, org names and conversations in this build are
+> synthetic** and generated for demonstration. Attribution outputs are assessments, not verdicts.
+> Deploying deception infrastructure against real systems requires legal authorisation in your
+> jurisdiction.
+
+To wire in a real LLM, replace the deterministic reply policy in `src/lib/generator.ts`
+(`deceptionReply`) and the live path in `src/lib/store.ts` (`tick`) with a call to your model of
+choice, keeping the `Detection` extraction contract. Persona prompts live per service in
+`SERVICE_TEMPLATES`.
+
+---
+
+## Tech stack
+
+Next.js 15 (App Router) · React 19 · TypeScript strict · Tailwind CSS v4 · Zustand ·
+lucide-react · d3-geo + world-atlas (real country geometry) · Geist fonts.
