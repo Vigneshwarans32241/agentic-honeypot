@@ -12,10 +12,10 @@ import {
   Stat,
   Tag,
 } from "@/components/ui/primitives";
-import { ChennaiMap, type PlateZone } from "@/components/ChennaiMap";
+import { TamilNaduMap, type DistrictDatum } from "@/components/TamilNaduMap";
 import { EventLine, SEV_TONE, SessionRow, SuspectRow } from "@/components/Cards";
 import { ARCHETYPE_LABEL, INTENT_LABEL } from "@/data/attacks";
-import { ZONES } from "@/data/chennai";
+import { TN_DISTRICT_LOAD, TN_CITIES } from "@/data/tamilnadu";
 import { cn } from "@/lib/utils";
 
 export default function Overview() {
@@ -47,46 +47,27 @@ export default function Overview() {
     for (const s of sessions) map.set(s.intent, (map.get(s.intent) ?? 0) + 1);
     return [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
   }, [sessions]);
-  // Distribute the caseload across the Chennai plate. Sessions carry a city from
-  // the South-India egress pool, so the plate gets counts that agree with the
-  // rest of the console instead of unrelated decoration.
-  const plate = useMemo<PlateZone[]>(() => {
-    const cityToZone: Record<string, string> = {
-      Chennai: "zone-george",
-      Coimbatore: "zone-ambattur",
-      Madurai: "zone-velachery",
-      Tiruchirappalli: "zone-porur",
-      Salem: "zone-tnagar",
-      Tirunelveli: "zone-adyar",
-      Vellore: "zone-mylapore",
-      Erode: "zone-omr",
-    };
-    const counts = new Map<string, { sessions: number; live: number; archetypes: Map<string, number> }>();
-    for (const z of ZONES) counts.set(z.id, { sessions: 0, live: 0, archetypes: new Map() });
-    for (const s of sessions) {
-      const zoneId = cityToZone[s.network.geo.city] ?? "zone-george";
-      const rec = counts.get(zoneId);
-      if (!rec) continue;
-      rec.sessions += 1;
-      if (s.status === "live") rec.live += 1;
-      const a =
-        suspects.find((p) => p.id === s.linkedProfileId)?.archetype ??
-        (s.severity === "critical" ? "state-sponsored" : "commodity-criminal");
-      rec.archetypes.set(a, (rec.archetypes.get(a) ?? 0) + 1);
+  // District caseload: count real case files by their jurisdiction, then
+  // fall back to the seeded load table for districts with no case yet.
+  const districtLoad = useMemo<DistrictDatum[]>(() => {
+    const counts = new Map<string, number>();
+    for (const c of cases) {
+      const j = c.jurisdiction ?? "";
+      const hit = Object.keys(TN_DISTRICT_LOAD).find((d) => j.includes(d));
+      if (hit) counts.set(hit, (counts.get(hit) ?? 0) + 1);
     }
-    return ZONES.map((z) => {
-      const rec = counts.get(z.id)!;
-      const dom = [...rec.archetypes.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] as
-        | PlateZone["archetype"]
-        | undefined;
+    const all = new Set([...Object.keys(TN_DISTRICT_LOAD), ...TN_CITIES.map((c) => c.district)]);
+    return [...all].map((name) => {
+      const seeded = TN_DISTRICT_LOAD[name] ?? { cases: 0, sessions: 0 };
+      const city = TN_CITIES.find((c) => c.district === name);
       return {
-        ...z,
-        sessions: rec.sessions,
-        live: rec.live,
-        archetype: dom ?? (z.tone === "central" ? "commodity-criminal" : z.tone),
+        name,
+        cases: Math.max(counts.get(name) ?? 0, seeded.cases),
+        sessions: seeded.sessions,
+        archetype: (city ? "commodity-criminal" : "script-kiddie") as DistrictDatum["archetype"],
       };
     });
-  }, [sessions, suspects]);
+  }, [cases]);
 
   const volume = useMemo(() => {
     const b = Array.from({ length: 24 }, () => 0);
@@ -122,20 +103,14 @@ export default function Overview() {
         <Stat label="Attribution mean" value={`${m.conf}%`} note="cross-session" className="px-0 lg:pl-8" />
       </section>
 
-      {/* ---- atlas ---- */}
+      {/* ---- state plate ---- */}
       <section className="mt-12 px-6 lg:px-10">
         <Head
-          title="Global attack surface"
-          meta="Attacker egress against the decoy sensor grid."
-          right={
-            <span className="flex items-center gap-3 text-[10.5px] text-dim">
-              <span className="flex items-center gap-1.5"><span className="size-[6px] border border-ink" />egress</span>
-              <span className="flex items-center gap-1.5"><span className="size-[5px] bg-accent" />sensor</span>
-            </span>
-          }
+          title="Tamil Nadu operating picture"
+          meta="Caseload by district, decoy sensors and the cities our adversaries egress from."
           className="px-0"
         />
-        <ChennaiMap zones={plate} />
+        <TamilNaduMap districts={districtLoad} />
       </section>
 
       {/* ---- ranking + wire, two quiet columns ---- */}

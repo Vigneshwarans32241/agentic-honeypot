@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Make `dark:` follow the register data attribute rather than the OS
+   preference, so theme-aware SVGs and the toggle agree. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /* ==================================================================
    HONEYNET/OPS — Chennai Cyber Command
    Swiss editorial system in dusty purple, charcoal and gold.
@@ -18,6 +22,9 @@
   --ink: #26222c;
   --muted: #5d5567;
   --dim: #6f6774;
+
+  /* water: distinct from land in both registers; darker than land at dusk */
+  --water: #eae7ef;
 
   /* rules ------------------------------------------------------- */
   --rule: #e5ded6;
@@ -60,6 +67,8 @@
   --rule: #302b31;
   --rule-strong: #423b45;
 
+  --water: #141216;
+
   --accent: #b9a3e3;
   --accent-soft: #2a2434;
   --accent-ink: #17141b;
@@ -86,6 +95,8 @@
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-dim: var(--dim);
+
+  --color-water: var(--water);
 
   --color-rule: var(--rule);
   --color-rule-strong: var(--rule-strong);

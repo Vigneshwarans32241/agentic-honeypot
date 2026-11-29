@@ -3,8 +3,8 @@
 import { useMemo } from "react";
 import { useHoneypot } from "@/lib/store";
 import { Columns, Def, Dot, Head, Rule, Stat, Tag, TONE_CLASS } from "@/components/ui/primitives";
-import { ChennaiMap, type PlateZone } from "@/components/ChennaiMap";
-import { ZONES } from "@/data/chennai";
+import { TamilNaduMap, type DistrictDatum } from "@/components/TamilNaduMap";
+import { TN_DISTRICT_LOAD, TN_CITIES } from "@/data/tamilnadu";
 import { ARCHETYPE_LABEL } from "@/data/attacks";
 import { cn, timeAgo } from "@/lib/utils";
 import { SEV_TONE } from "@/components/Cards";
@@ -37,40 +37,18 @@ export default function Intel() {
     return [...m.entries()].sort((a, b) => b[1] - a[1]);
   }, [sessions]);
 
-  const plate = useMemo<PlateZone[]>(() => {
-    const cityToZone: Record<string, string> = {
-      Chennai: "zone-george",
-      Coimbatore: "zone-ambattur",
-      Madurai: "zone-velachery",
-      Tiruchirappalli: "zone-porur",
-      Salem: "zone-tnagar",
-      Tirunelveli: "zone-adyar",
-      Vellore: "zone-mylapore",
-      Erode: "zone-omr",
-    };
-    const rec = new Map(ZONES.map((z) => [z.id, { sessions: 0, live: 0, arch: new Map<string, number>() }]));
-    for (const s of sessions) {
-      const id = cityToZone[s.network.geo.city] ?? "zone-george";
-      const r = rec.get(id);
-      if (!r) continue;
-      r.sessions += 1;
-      if (s.status === "live") r.live += 1;
-      const a = suspects.find((p) => p.id === s.linkedProfileId)?.archetype ?? "commodity-criminal";
-      r.arch.set(a, (r.arch.get(a) ?? 0) + 1);
-    }
-    return ZONES.map((z) => {
-      const r = rec.get(z.id)!;
-      const dom = [...r.arch.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] as
-        | PlateZone["archetype"]
-        | undefined;
+  const districtLoad = useMemo<DistrictDatum[]>(() => {
+    const all = new Set([...Object.keys(TN_DISTRICT_LOAD), ...TN_CITIES.map((c) => c.district)]);
+    return [...all].map((name) => {
+      const seeded = TN_DISTRICT_LOAD[name] ?? { cases: 0, sessions: 0 };
       return {
-        ...z,
-        sessions: r.sessions,
-        live: r.live,
-        archetype: dom ?? (z.tone === "central" ? "commodity-criminal" : z.tone),
+        name,
+        cases: seeded.cases,
+        sessions: seeded.sessions,
+        archetype: "commodity-criminal" as DistrictDatum["archetype"],
       };
     });
-  }, [sessions, suspects]);
+  }, []);
 
   const wallets = useMemo(
     () =>
@@ -100,7 +78,7 @@ export default function Intel() {
           </p>
         </div>
         <div className="grid grid-cols-3 divide-x divide-rule border border-rule">
-          <Stat label="Quarters" value={plate.length} className="border-l-0 px-3 py-2" />
+          <Stat label="Districts" value={districtLoad.filter((d) => d.cases > 0).length} className="border-l-0 px-3 py-2" />
           <Stat label="ASNs" value={infra.length} className="px-3 py-2" />
           <Stat label="Techniques" value={mitre.length} className="px-3 py-2" />
         </div>
@@ -108,19 +86,19 @@ export default function Intel() {
 
       <section className="grid border-b border-rule xl:grid-cols-[1.6fr_1fr]">
         <div className="border-b border-rule xl:border-b-0 xl:border-r">
-          <Head title="Chennai coverage plate" meta="decoy reach and egress by quarter" />
+          <Head title="Tamil Nadu coverage plate" meta="caseload by district, decoy sensors and egress cities" />
           <div className="px-4 pb-3 pt-2">
-            <ChennaiMap zones={plate} compact />
+            <TamilNaduMap districts={districtLoad} compact />
           </div>
           <div className="grid grid-cols-3 border-t border-rule">
-            {[...plate]
-              .sort((a, b) => b.sessions - a.sessions)
+            {[...districtLoad]
+              .sort((a, b) => b.cases - a.cases)
               .slice(0, 3)
-              .map((z, i) => (
-                <div key={z.id} className={cn("px-3.5 py-2", i > 0 && "border-l border-rule")}>
-                  <p className="truncate text-[11px] text-ink">{z.name}</p>
-                  <p className="text-[10px] text-dim">{ARCHETYPE_LABEL[z.archetype]}</p>
-                  <p className="tnum mt-1 text-[10px] text-ink">{z.sessions} sess.</p>
+              .map((d, i) => (
+                <div key={d.name} className={cn("px-3.5 py-2", i > 0 && "border-l border-rule")}>
+                  <p className="truncate text-[11px] text-ink">{d.name}</p>
+                  <p className="text-[10px] text-dim">district</p>
+                  <p className="tnum mt-1 text-[10px] text-ink">{d.cases} cases</p>
                 </div>
               ))}
           </div>
