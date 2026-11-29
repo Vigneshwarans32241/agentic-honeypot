@@ -151,9 +151,12 @@ export function TamilNaduMap({
         <svg
           viewBox={`0 0 ${W} ${H}`}
           className={cn(
-            "w-full shrink-0 self-start",
-            compact ? "max-w-[300px]" : "max-w-[430px]",
-            fitAvailable && "h-full max-w-none self-stretch object-contain",
+            "w-full",
+            fitAvailable
+              ? "min-h-0 flex-1 self-stretch"
+              : compact
+                ? "shrink-0 self-start max-w-[300px]"
+                : "shrink-0 self-start max-w-[430px]",
           )}
           preserveAspectRatio="xMidYMid meet"
           role="img"

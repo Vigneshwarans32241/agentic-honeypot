@@ -143,16 +143,16 @@ export default function Overview() {
       </div>
 
       {/* ---- the grid: fills the rest of the screen ---- */}
-      <div className="grid min-h-0 flex-1 gap-x-7 gap-y-4 overflow-hidden lg:grid-cols-[300px_1fr_1fr_0.9fr]">
+      <div className="grid min-h-0 flex-1 auto-rows-[minmax(0,1fr)] gap-x-7 gap-y-4 overflow-y-auto pb-1 lg:auto-rows-[minmax(0,1fr)] lg:grid-cols-[300px_1fr_1fr_0.9fr] lg:overflow-hidden">
         {/* plate */}
-        <div className="flex min-h-0 flex-col">
+        <div className="flex h-full min-h-0 flex-col">
           <Panel title="Operating picture" meta="caseload" className="min-h-0 flex-1">
             <TamilNaduMap districts={districtLoad} compact hideKey fitAvailable />
           </Panel>
         </div>
 
         {/* ranking + intent */}
-        <div className="flex min-h-0 flex-col gap-4">
+        <div className="flex h-full min-h-0 flex-col gap-4">
           <Panel title="Threat ranking" href="/suspects" className="min-h-0 flex-[1.15]">
             <div className="flex h-full flex-col">
               {top.map((p, i) => (
@@ -180,7 +180,7 @@ export default function Overview() {
         </div>
 
         {/* wire + volume */}
-        <div className="flex min-h-0 flex-col gap-4">
+        <div className="flex h-full min-h-0 flex-col gap-4">
           <Panel
             title="Agent activity"
             meta="live"
@@ -200,7 +200,7 @@ export default function Overview() {
         </div>
 
         {/* engagements + fleet + campaigns */}
-        <div className="flex min-h-0 flex-col gap-4">
+        <div className="flex h-full min-h-0 flex-col gap-4">
           <Panel title="Engagements" href="/sessions" className="min-h-0 flex-[1.3]">
             <div className="flex h-full flex-col">
               {recent.map((s) => (
