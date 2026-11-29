@@ -120,7 +120,7 @@ function Transcript({ session }: { session: Session }) {
       <div ref={scroller} className="scroll-thin flex-1 overflow-y-auto">
         <div className="flex items-center gap-2 px-4 py-2">
           <span className="text-[10.5px] text-dim">
-            Opened {clock(session.startedAt)} UTC · hash-chained
+            Opened {clock(session.startedAt)} IST · hash-chained
           </span>
         </div>
         {session.messages.map((m) => (

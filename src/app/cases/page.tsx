@@ -233,10 +233,10 @@ export default function Cases() {
                       <p className="mt-0.5 text-[10px] leading-relaxed text-dim">{b}</p>
                     </div>
                   ))}
-                  <div className="mt-2 flex items-center gap-2 border-t border-ink pt-2">
+                  <div className="gold-wash mt-3 flex items-center gap-2 px-2.5 py-2">
                     <Dot tone="ok" />
-                    <span className="text-[10.5px] text-dim">Guardian sign-off recorded</span>
-                    <Rule value={100} tone="ok" className="ml-auto w-16" />
+                    <span className="text-[10.5px] text-muted">Guardian sign-off recorded</span>
+                    <span className="tnum ml-auto text-[10px] text-gold">100%</span>
                   </div>
                 </div>
               </div>

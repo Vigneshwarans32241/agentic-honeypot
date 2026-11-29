@@ -23,7 +23,7 @@ export function makeNetwork(
   preferCountry?: string[],
 ): NetworkIdentity {
   const node = egressNode(rng, preferCountry);
-  const proxy = overrides.proxy ?? rng.chance(0.62);
+  const proxy = overrides.proxy ?? rng.chance(node.domestic ? 0.35 : 0.62);
   return {
     ip: makeIp(rng),
     asn: node.asn,

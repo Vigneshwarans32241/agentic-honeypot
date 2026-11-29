@@ -55,22 +55,47 @@ export function timeAgo(ts: number, now = Date.now()): string {
   return `${Math.floor(h / 24)}d ago`;
 }
 
-export function clock(ts: number): string {
-  return new Date(ts).toLocaleTimeString("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  });
+/**
+ * The console reasons in IST (Asia/Kolkata). IST is a fixed +05:30 with no
+ * daylight saving, so shifting the timestamp keeps server and client output
+ * identical and avoids any locale/timezone hydration mismatch.
+ */
+const IST_OFFSET_MS = 330 * 60_000;
+
+function istDate(ts: number): Date {
+  return new Date(ts + IST_OFFSET_MS);
 }
 
+/** HH:MM:SS in IST. */
+export function clock(ts: number): string {
+  return istDate(ts).toISOString().slice(11, 19);
+}
+
+/** HH:MM in IST. */
+export function hhmm(ts: number): string {
+  return istDate(ts).toISOString().slice(11, 16);
+}
+
+/** 2-digit IST hour, 0–23, for hour-of-day analysis. */
+export function istHour(ts: number): number {
+  return Number(istDate(ts).toISOString().slice(11, 13));
+}
+
+/** e.g. "29 Nov 2026, 14:05 IST" */
 export function dateTime(ts: number): string {
-  return new Date(ts).toLocaleString("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  const d = istDate(ts);
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const day = d.toISOString().slice(8, 10);
+  const month = months[Number(d.toISOString().slice(5, 7)) - 1];
+  const year = d.toISOString().slice(0, 4);
+  return `${day} ${month} ${year}, ${d.toISOString().slice(11, 16)} IST`;
+}
+
+/** Short IST date, e.g. "29 Nov". */
+export function shortDate(ts: number): string {
+  const d = istDate(ts);
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${d.toISOString().slice(8, 10)} ${months[Number(d.toISOString().slice(5, 7)) - 1]}`;
 }
 
 export function hashString(str: string): string {

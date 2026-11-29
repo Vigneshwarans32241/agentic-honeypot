@@ -16,13 +16,13 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbfbf9" },
-    { media: "(prefers-color-scheme: dark)", color: "#0d0d0c" },
+    { media: "(prefers-color-scheme: light)", color: "#f8f6f3" },
+    { media: "(prefers-color-scheme: dark)", color: "#191719" },
   ],
 };
 
 /** Applies the stored/preferred register before first paint (no flash). */
-const THEME_INIT = `(function(){try{var s=localStorage.getItem('hno-theme');var d=s||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=d;}catch(e){}})();`;
+const THEME_INIT = `(function(){try{var s=localStorage.getItem('hno-theme');var d=s||'light';document.documentElement.dataset.theme=d;}catch(e){document.documentElement.dataset.theme='light';}})();`;
 
 export default function RootLayout({
   children,

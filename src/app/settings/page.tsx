@@ -224,7 +224,7 @@ export default function Controls() {
         <div className="px-6 py-4">
           <p className="text-[10.5px] text-dim">Build profile</p>
           <div className="mt-2">
-            <Def k="Application" v="HONEYNET/OPS v1.0.0" />
+            <Def k="Application" v="HONEYNET/OPS v1.0.0 · Chennai" />
             <Def k="Framework" v="Next 15 / React 19 / TS" mono={false} />
             <Def k="State" v="Zustand engine" mono={false} />
             <Def k="Data mode" v="seeded synthetic" mono={false} />

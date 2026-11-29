@@ -13,10 +13,20 @@ Built with **Next.js 15, React 19, TypeScript (strict) and Tailwind CSS v4**, wi
 simulation engine driving live traffic, agent reasoning traces and attribution in the browser.
 
 The interface is set in a **Swiss editorial** register rather than the usual dark-glass
-dashboard: hairline rules carry the structure, typography carries the hierarchy, one accent
-(International Orange) is used deliberately, and exactly zero gradients, glows or rounded cards.
-Severity is encoded as restrained oxide pigments so it survives monochrome and low-vision use,
-and the whole thing ships in a light and a dusk register that follow the OS preference.
+dashboard: hairline rules carry the structure, typography carries the hierarchy, and exactly zero
+gradients, glows or rounded cards.
+
+**Palette — dusty purple, charcoal, gold.** Dusty purple `#6D5A8E` leads as the working accent;
+gold `#8F6B1C` is the second accent, spent once per screen on the things that matter (proceeds
+figures, the referral-threshold note, the guardian sign-off). Charcoal `#26222C` carries all text.
+The **light register is the default** — warm ivory paper `#F8F6F3`, chosen so long analyst
+sessions stay readable — with a charcoal dusk register one click away. Every text pair passes
+WCAG AA in both registers (`dim` was lifted from 3.45:1 to 5.03:1 on light to get there).
+
+**Chennai-anchored.** The grid is run from Chennai: the command centre is pinned on the map with
+every hostile arc terminating there, the clock is IST throughout, activity profiles are binned by
+IST hour, sensor sites are Tamil Nadu plus regional, and case files route to CB-CID Cyber Crime
+Wing, Greater Chennai Police and district cyber cells.
 
 ---
 
@@ -78,6 +88,7 @@ In the UI, each agent exposes its **live reasoning trace**, autonomy level and a
 | `/campaigns` | Correlated multi-session adversary operations |
 | `/cases` | Law-enforcement case files with exportable evidence packages |
 | `/intel` | Threat geography, hostile ASNs, MITRE coverage, crypto-crime watchlist |
+| — | All timestamps IST · command centre Chennai · TN jurisdictions on cases |
 | `/audit` | Hash-chained audit trail of every agent decision |
 | `/settings` | Rules of engagement, autonomy limits, simulation control |
 
@@ -88,12 +99,14 @@ In the UI, each agent exposes its **live reasoning trace**, autonomy level and a
 | Structure | 1px hairline rules, not cards or shadows | Rules carry data; boxes frame it (and read as template) |
 | Corners | 2px, and only where a control needs an edge | Rounded corners are a softening this system refuses |
 | Type | One grotesque (Geist) + one mono (Geist Mono) for numerals | Hierarchy from size and weight, never colour |
-| Colour | Paper/ink neutrals + one accent `#FF4F00` | Accent marks action and one callout per viewport |
+| Colour | Charcoal ink on ivory paper; dusty purple + gold accents | Purple for action, gold reserved for consequence |
+| Map | Gold engagement arcs into a Chennai command centre | The lines are the story: every attack has a destination |
 | Severity | Oxide pigments (crimson → clay → ochre → slate-sage) | Survives monochrome exports and colour-blind review |
 | Density | Generous grouping, no rule on every row | A hairline between every row is a mesh, not a hierarchy |
 | Labels | Plain sentence-case text; mono reserved for numerals | Micro-labels everywhere flatten the page |
 | Motion | 90ms colour transitions, one pulsing ink dot | Calm realtime; disabled under `prefers-reduced-motion` |
-| Modes | Light + dusk, resolved before first paint | No flash, respects `prefers-color-scheme` |
+| Modes | Light default, dusk optional, resolved before first paint | No flash; light chosen for long sessions |
+| Time | IST (`Asia/Kolkata`) everywhere | Fixed +05:30 — exact, and no hydration drift |
 
 Tokens live in `src/app/globals.css`; the primitives in `src/components/ui/primitives.tsx`
 (`Head`, `Stat`, `Figure`, `Rule`, `Chips`, `Tabs`, `Def`, `Page`, `Hero`) are the whole

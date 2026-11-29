@@ -176,7 +176,7 @@ export default function Fleet() {
             ))}
           </ol>
           <div className="mt-5 space-y-0">
-            <Def k="Sensor sites" v="Chennai / Singapore / Frankfurt / Ashburn" mono={false} />
+            <Def k="Sensor sites" v="Chennai (HQ) / Coimbatore / Bengaluru / Singapore / Dubai" mono={false} />
             <Def k="Transport" v="TLS 1.3, mTLS telemetry" />
             <Def k="Retention" v="180 days, WORM" mono={false} />
           </div>

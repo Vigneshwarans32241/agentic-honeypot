@@ -21,7 +21,7 @@ import {
   type Tone,
 } from "@/components/ui/primitives";
 import { SEV_TONE, SuspectRow } from "@/components/Cards";
-import { cn, dateTime, timeAgo, titleCase } from "@/lib/utils";
+import { cn, dateTime, istHour, timeAgo, titleCase } from "@/lib/utils";
 
 type Sort = "threat" | "confidence" | "recent";
 
@@ -134,7 +134,7 @@ function Dossier({ profile }: { profile: SuspectProfile }) {
   const activity = useMemo(() => {
     const b = Array.from({ length: 24 }, () => 0);
     for (const s of linked) {
-      const h = new Date(s.startedAt).getUTCHours();
+      const h = istHour(s.startedAt);
       b[h] += 2;
       b[(h + 1) % 24] += 1;
     }
@@ -290,7 +290,7 @@ function Dossier({ profile }: { profile: SuspectProfile }) {
 
         {/* activity */}
         <section>
-          <Head title="Activity profile" meta="UTC hours." className="px-0" />
+          <Head title="Activity profile" meta="Hour of day, IST." className="px-0" />
           <div>
             <Columns data={activity} className="h-20" highlightIndex={peak.map((p) => p.i)} />
             <div className="mt-1 flex justify-between border-t border-rule pt-1">
@@ -298,7 +298,7 @@ function Dossier({ profile }: { profile: SuspectProfile }) {
               <span className="text-[10.5px] text-dim">12</span>
               <span className="text-[10.5px] text-dim">23</span>
             </div>
-            <p className="mt-2 text-[10px] leading-relaxed text-dim">
+            <p className="mt-2 text-[11px] leading-relaxed text-dim">
               Peak activity at{" "}
               <span className="tnum text-ink">
                 {peak.slice(0, 3).map((p) => `${String(p.i).padStart(2, "0")}:00`).join(", ")}
@@ -326,7 +326,7 @@ function Dossier({ profile }: { profile: SuspectProfile }) {
             </ol>
             <div className="mt-3">
               <p className="text-[10.5px] text-dim">Proceeds linked</p>
-              <p className="display mt-1 text-[20px]">
+              <p className="display mt-1 text-[20px] text-gold">
                 {profile.walletValueUsd ? `$${profile.walletValueUsd.toLocaleString()}` : "—"}
               </p>
             </div>

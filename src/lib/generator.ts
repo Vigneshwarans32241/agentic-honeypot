@@ -306,7 +306,13 @@ function synthSession(opts: SynthOpts): Session {
   const honeypot =
     candidates.length > 0 ? rng.pick(candidates) : rng.pick(services);
 
-  const network = makeNetwork(rng, {}, ARCHETYPE_ORIGIN_HINT[def.key]);
+  const network = makeNetwork(
+    rng,
+    {},
+    def.key === "script-kiddie" || def.key === "insider" || def.key === "hacktivist"
+      ? ["IN", "LK"]
+      : ARCHETYPE_ORIGIN_HINT[def.key],
+  );
   const fingerprint = opts.baseFingerprint
     ? makeFingerprint(rng, {
         tooling: rng.sample(def.tooling, rng.int(2, 3)),
@@ -848,9 +854,34 @@ export function generateDataset(seed = 20261129): Dataset {
   let idx = 0;
 
   const clusterCount = 14;
+  // A local command centre sees a local caseload: domestic nuisance and insider
+  // activity dominate, with a smaller number of serious transnational cases.
+  const LOCAL_CASELOAD: ThreatActorArchetype[] = [
+    "script-kiddie",
+    "script-kiddie",
+    "script-kiddie",
+    "script-kiddie",
+    "commodity-criminal",
+    "commodity-criminal",
+    "commodity-criminal",
+    "hacktivist",
+    "hacktivist",
+    "insider",
+    "insider",
+    "ransomware-affiliate",
+    "state-sponsored",
+    "script-kiddie",
+  ];
   for (let c = 0; c < clusterCount; c++) {
-    const def = rng.weighted(ARCHETYPES, (a) => a.weight);
-    const repeat = rng.chance(0.45) ? rng.int(2, 3) : 1;
+    const def = archetypeDef(LOCAL_CASELOAD[c % LOCAL_CASELOAD.length]);
+    // Domestic nuisance operators (kiddies, insiders) re-offend; APTs stay surgical.
+    const repeatChance =
+      def.key === "script-kiddie" || def.key === "insider"
+        ? 0.85
+        : def.key === "state-sponsored"
+          ? 0.25
+          : 0.45;
+    const repeat = rng.chance(repeatChance) ? rng.int(2, 3) : 1;
     const shared = repeat > 1;
     const handle = shared ? rng.pick(SAMPLE_HANDLES) : undefined;
     const baseFp = shared
@@ -924,14 +955,23 @@ export function generateDataset(seed = 20261129): Dataset {
       createdAt: p.firstSeen,
       updatedAt: p.lastSeen,
       status: (i < 2 ? "referred" : i < 5 ? "under-review" : "draft") as CaseFile["status"],
-      handler: rng.pick(["Insp. R. Anand", "Insp. L. Correia", "Sgt. M. Okafor", "Analyst T. Varma", "Analyst K. Duarte"]),
-      jurisdiction: rng.pick([
-        "IN · Tamil Nadu CB-CID Cyber",
-        "SG · SPF Cybercrime Command",
-        "EU · Europol EC3",
-        "US · FBI IC3",
-        "UK · NCA NCCU",
+      handler: rng.pick([
+        "Insp. R. Anand",
+        "SI K. Priyadharshini",
+        "Insp. S. Vetrivel",
+        "SI M. Deepika",
+        "Analyst T. Varma",
       ]),
+      jurisdiction: rng.weighted(
+        [
+          "TN · CB-CID Cyber Crime Wing, Chennai",
+          "TN · Greater Chennai Police, Cyber Cell",
+          "TN · Coimbatore City Cyber Crime Unit",
+          "TN · Madurai Cyber Crime Police Station",
+          "IN · CERT-In (coordination)",
+        ] as const,
+        (j) => (j.startsWith("TN") ? 8 : 2),
+      ),
       evidenceCount: rng.int(12, 140),
       summary: p.narrative,
     }));

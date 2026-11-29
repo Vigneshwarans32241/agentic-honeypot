@@ -7,6 +7,8 @@ export interface NodeSeed {
   hosting: boolean;
   /** Relative likelihood an adversary egresses from here. */
   weight: number;
+  /** True for domestic/proxy-heavy ranges where repeated nuisance activity clusters. */
+  domestic?: boolean;
 }
 
 /** Attacker egress nodes — hostile / anonymising infrastructure. */
@@ -17,7 +19,13 @@ export const EGRESS_NODES: NodeSeed[] = [
   { geo: { country: "Germany", countryCode: "DE", region: "Hesse", city: "Frankfurt", lat: 50.11, lng: 8.68 }, asn: "AS24940", asnOrg: "Hetzner Online GmbH", hosting: true, weight: 7 },
   { geo: { country: "Romania", countryCode: "RO", region: "Bucharest", city: "Bucharest", lat: 44.43, lng: 26.1 }, asn: "AS6122", asnOrg: "M247 Europe SRL", hosting: true, weight: 6 },
   { geo: { country: "Brazil", countryCode: "BR", region: "Sao Paulo", city: "Sao Paulo", lat: -23.55, lng: -46.63 }, asn: "AS14061", asnOrg: "DigitalOcean LLC", hosting: true, weight: 6 },
-  { geo: { country: "India", countryCode: "IN", region: "Maharashtra", city: "Mumbai", lat: 19.08, lng: 72.88 }, asn: "AS55836", asnOrg: "Reliance Jio Infocomm", hosting: false, weight: 5 },
+  { geo: { country: "India", countryCode: "IN", region: "Tamil Nadu", city: "Chennai", lat: 13.08, lng: 80.27 }, asn: "AS55836", asnOrg: "Reliance Jio Infocomm", hosting: false, weight: 14, domestic: true },
+  { geo: { country: "India", countryCode: "IN", region: "Tamil Nadu", city: "Coimbatore", lat: 11.02, lng: 76.96 }, asn: "AS24309", asnOrg: "Atria Convergence", hosting: false, weight: 8, domestic: true },
+  { geo: { country: "India", countryCode: "IN", region: "Tamil Nadu", city: "Madurai", lat: 9.93, lng: 78.12 }, asn: "AS9829", asnOrg: "BSNL Broadband", hosting: false, weight: 6, domestic: true },
+  { geo: { country: "India", countryCode: "IN", region: "Karnataka", city: "Bengaluru", lat: 12.97, lng: 77.59 }, asn: "AS24309", asnOrg: "ACT Fibernet", hosting: false, weight: 7, domestic: true },
+  { geo: { country: "India", countryCode: "IN", region: "Telangana", city: "Hyderabad", lat: 17.38, lng: 78.49 }, asn: "AS55836", asnOrg: "Reliance Jio Infocomm", hosting: false, weight: 6, domestic: true },
+  { geo: { country: "India", countryCode: "IN", region: "Maharashtra", city: "Mumbai", lat: 19.08, lng: 72.88 }, asn: "AS55836", asnOrg: "Reliance Jio Infocomm", hosting: false, weight: 6 },
+  { geo: { country: "Sri Lanka", countryCode: "LK", region: "Western", city: "Colombo", lat: 6.93, lng: 79.86 }, asn: "AS18001", asnOrg: "Dialog Axiata", hosting: false, weight: 4, domestic: true },
   { geo: { country: "China", countryCode: "CN", region: "Beijing", city: "Beijing", lat: 39.9, lng: 116.4 }, asn: "AS45090", asnOrg: "Shenzhen Tencent Cloud", hosting: true, weight: 7 },
   { geo: { country: "Singapore", countryCode: "SG", region: "Central", city: "Singapore", lat: 1.35, lng: 103.82 }, asn: "AS135377", asnOrg: "UCloud (HK) Holdings", hosting: true, weight: 5 },
   { geo: { country: "Vietnam", countryCode: "VN", region: "Hanoi", city: "Hanoi", lat: 21.03, lng: 105.85 }, asn: "AS135905", asnOrg: "Vietnam Posts Telecom", hosting: false, weight: 4 },
@@ -42,13 +50,41 @@ export const EGRESS_NODES: NodeSeed[] = [
   { geo: { country: "Mexico", countryCode: "MX", region: "CDMX", city: "Mexico City", lat: 19.43, lng: -99.13 }, asn: "AS8151", asnOrg: "Telmex", hosting: false, weight: 2 },
 ];
 
-/** Defensive asset sites — where the honeypot sensor grid is deployed. */
+/** The command centre. Every engagement arc terminates here. */
+export const CHENNAI = {
+  city: "Chennai",
+  country: "India",
+  countryCode: "IN",
+  region: "Tamil Nadu",
+  lat: 13.0827,
+  lng: 80.2707,
+};
+
+/** Timezone the whole console reasons in. */
+export const OPS_TIMEZONE = "Asia/Kolkata";
+export const OPS_TZ_LABEL = "IST";
+/** IST is a fixed +05:30 with no daylight saving, so an offset is exact. */
+export const IST_OFFSET_MIN = 330;
+
+/** Other Tamil Nadu / South India cities that show up as egress. */
+export const TN_CITIES = [
+  { city: "Chennai", lat: 13.08, lng: 80.27 },
+  { city: "Coimbatore", lat: 11.02, lng: 76.96 },
+  { city: "Madurai", lat: 9.93, lng: 78.12 },
+  { city: "Tiruchirappalli", lat: 10.79, lng: 78.69 },
+  { city: "Salem", lat: 11.66, lng: 78.15 },
+  { city: "Tirunelveli", lat: 8.71, lng: 77.76 },
+  { city: "Vellore", lat: 12.92, lng: 79.13 },
+  { city: "Erode", lat: 11.34, lng: 77.72 },
+];
+
+/** Defensive asset sites. Chennai is the command centre (SOC-1). */
 export const SENSOR_NODES: NodeSeed[] = [
-  { geo: { country: "India", countryCode: "IN", region: "Tamil Nadu", city: "Chennai", lat: 13.08, lng: 80.27 }, asn: "AS9498", asnOrg: "Airtel / SOC-1", hosting: true, weight: 1 },
-  { geo: { country: "India", countryCode: "IN", region: "Karnataka", city: "Bengaluru", lat: 12.97, lng: 77.59 }, asn: "AS24309", asnOrg: "Atria Convergence / SOC-2", hosting: true, weight: 1 },
-  { geo: { country: "Singapore", countryCode: "SG", region: "Central", city: "Singapore", lat: 1.35, lng: 103.82 }, asn: "AS17645", asnOrg: "NTT Singapore / SOC-3", hosting: true, weight: 1 },
-  { geo: { country: "Germany", countryCode: "DE", region: "Hesse", city: "Frankfurt", lat: 50.11, lng: 8.68 }, asn: "AS3320", asnOrg: "Deutsche Telekom / SOC-4", hosting: true, weight: 1 },
-  { geo: { country: "United States", countryCode: "US", region: "Virginia", city: "Ashburn", lat: 39.04, lng: -77.49 }, asn: "AS7018", asnOrg: "AT&T / SOC-5", hosting: true, weight: 1 },
+  { geo: { country: "India", countryCode: "IN", region: "Tamil Nadu", city: "Chennai", lat: 13.08, lng: 80.27 }, asn: "AS9498", asnOrg: "Airtel / TN Cyber Command", hosting: true, weight: 1 },
+  { geo: { country: "India", countryCode: "IN", region: "Tamil Nadu", city: "Coimbatore", lat: 11.02, lng: 76.96 }, asn: "AS24309", asnOrg: "ACT Fibernet / SOC-2", hosting: true, weight: 1 },
+  { geo: { country: "India", countryCode: "IN", region: "Karnataka", city: "Bengaluru", lat: 12.97, lng: 77.59 }, asn: "AS55836", asnOrg: "Jio / SOC-3", hosting: true, weight: 1 },
+  { geo: { country: "Singapore", countryCode: "SG", region: "Central", city: "Singapore", lat: 1.35, lng: 103.82 }, asn: "AS17645", asnOrg: "NTT Singapore / SOC-4", hosting: true, weight: 1 },
+  { geo: { country: "United Arab Emirates", countryCode: "AE", region: "Dubai", city: "Dubai", lat: 25.2, lng: 55.27 }, asn: "AS5384", asnOrg: "Emirates Integrated / SOC-5", hosting: true, weight: 1 },
 ];
 
 export const ARCHETYPE_ORIGIN: Partial<
@@ -56,6 +92,8 @@ export const ARCHETYPE_ORIGIN: Partial<
 > = {
   "state-sponsored": ["RU", "CN", "IR", "KP"],
   "ransomware-affiliate": ["RU", "UA", "RO", "NL"],
+  insider: ["IN"],
+  "script-kiddie": ["IN", "ID", "BD", "LK", "VN"],
 };
 
 export const SAMPLE_ATTACKER_HANDLES = [

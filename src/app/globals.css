@@ -1,41 +1,45 @@
 @import "tailwindcss";
 
 /* ==================================================================
-   HONEYNET/OPS — Swiss editorial system
-   Paper-and-ink. Hairline rules carry the structure, type carries the
-   voice, exactly one accent. Severity is encoded as ink density so it
-   survives monochrome and low-vision contexts.
+   HONEYNET/OPS — Chennai Cyber Command
+   Swiss editorial system in dusty purple, charcoal and gold.
+   Light is the primary register: warm ivory paper, charcoal ink.
+   Dusk is a charcoal ground with the same inks lifted for contrast.
    ================================================================== */
 
 :root {
   /* surfaces ---------------------------------------------------- */
-  --paper: #fbfbf9;
-  --surface: #ffffff;
-  --surface-2: #f4f4f0;
-  --surface-3: #ecece6;
+  --paper: #f8f6f3;
+  --surface: #fffefc;
+  --surface-2: #f1ede7;
+  --surface-3: #e7e1d8;
 
   /* ink --------------------------------------------------------- */
-  --ink: #14140f;
-  --muted: #55554e;
-  --dim: #86867c;
+  --ink: #26222c;
+  --muted: #5d5567;
+  --dim: #6f6774;
 
   /* rules ------------------------------------------------------- */
-  --rule: #e8e8e2;
-  --rule-strong: #d3d3c9;
+  --rule: #e5ded6;
+  --rule-strong: #cfc5b8;
 
-  /* one accent, used deliberately ------------------------------- */
-  --accent: #ff4f00;
+  /* accents: dusty purple leads, gold supports ------------------ */
+  --accent: #6d5a8e;
+  --accent-soft: #efe9f5;
   --accent-ink: #ffffff;
 
-  /* severity, as restrained oxide pigments ---------------------- */
-  --sev-crit: #a3271c;
-  --sev-high: #a85b1f;
-  --sev-med: #8a6a1d;
-  --sev-low: #4f6357;
-  --sev-ok: #3d6952;
-  --sev-info: #4a5c6b;
+  --gold: #8f6b1c;
+  --gold-soft: #f6eeda;
 
-  /* numeric ladder */
+  /* severity — pigment family, legible in monochrome ------------- */
+  --sev-crit: #9c3a34;
+  --sev-high: #a2622a;
+  --sev-med: #8f6b1c;
+  --sev-low: #6b6478;
+  --sev-ok: #4c6b58;
+  --sev-info: #5a5f75;
+
+  /* numbers, dates, small print */
   --font-sans: var(--font-geist-sans), "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
 
@@ -44,26 +48,31 @@
 }
 
 [data-theme="dark"] {
-  --paper: #0d0d0c;
-  --surface: #131312;
-  --surface-2: #191918;
-  --surface-3: #202020;
+  --paper: #191719;
+  --surface: #211e22;
+  --surface-2: #292529;
+  --surface-3: #312c31;
 
-  --ink: #ecece5;
-  --muted: #a3a39a;
-  --dim: #74746c;
+  --ink: #ece7ef;
+  --muted: #a89fb0;
+  --dim: #948ba0;
 
-  --rule: #232322;
-  --rule-strong: #35352f;
+  --rule: #302b31;
+  --rule-strong: #423b45;
 
-  --accent: #ff5a1f;
+  --accent: #b9a3e3;
+  --accent-soft: #2a2434;
+  --accent-ink: #17141b;
 
-  --sev-crit: #e8654f;
-  --sev-high: #d9924e;
-  --sev-med: #cbb05a;
-  --sev-low: #8ea79a;
-  --sev-ok: #7eb394;
-  --sev-info: #8ba0b3;
+  --gold: #d9b562;
+  --gold-soft: #322b1b;
+
+  --sev-crit: #e3796d;
+  --sev-high: #dda06a;
+  --sev-med: #d9b562;
+  --sev-low: #9a90aa;
+  --sev-ok: #86b39a;
+  --sev-info: #a8a4c0;
 
   color-scheme: dark;
 }
@@ -82,7 +91,11 @@
   --color-rule-strong: var(--rule-strong);
 
   --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
   --color-accent-ink: var(--accent-ink);
+
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
 
   --color-crit: var(--sev-crit);
   --color-high: var(--sev-high);
@@ -114,7 +127,6 @@
     background: var(--accent);
     color: var(--accent-ink);
   }
-  /* numerals are typographically prominent everywhere */
   .mono,
   table,
   input[type="text"] {
@@ -131,23 +143,17 @@
   font-family: var(--font-sans);
   font-size: 10.5px;
   letter-spacing: 0.02em;
-  text-transform: none;
   color: var(--dim);
   font-weight: 400;
 }
 
-/* a rarer, true micro-label — use only where a field name is genuinely needed */
 .eyebrow-cap {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--dim);
   font-weight: 500;
-}
-
-.ink {
-  color: var(--ink);
 }
 
 .fig {
@@ -160,13 +166,13 @@
 .headline {
   font-weight: 500;
   letter-spacing: -0.02em;
-  line-height: 1.02;
+  line-height: 1.06;
 }
 
 .display {
   font-weight: 500;
   letter-spacing: -0.045em;
-  line-height: 0.86;
+  line-height: 0.9;
   font-variant-numeric: tabular-nums;
 }
 
@@ -179,18 +185,20 @@
   background: transparent;
 }
 
-.sect-solid {
-  background: var(--surface);
-  border: 1px solid var(--rule);
-}
-
 .well {
   background: var(--surface-2);
   border: 1px solid var(--rule);
 }
 
-.paper-edge {
-  box-shadow: 0 0 0 1px var(--rule);
+/* gold wash — used for a single highlighted callout per view */
+.gold-wash {
+  background: var(--gold-soft);
+  border-left: 2px solid var(--gold);
+}
+
+.purple-wash {
+  background: var(--accent-soft);
+  border-left: 2px solid var(--accent);
 }
 
 /* a rule that carries data: thin, dense, precise */
@@ -221,11 +229,7 @@
   background: var(--surface-2);
 }
 
-.idx-link {
-  transition: color 90ms linear, background-color 90ms linear;
-}
-
-/* live signal: one pulsing ink dot, calm */
+/* live signal: one pulsing ink dot */
 @keyframes ink-pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.25; }
@@ -242,7 +246,12 @@
   animation: tick-in 120ms linear both;
 }
 
-/* marquee band for the masthead wire */
+/* map: arcs draw themselves once, then rest */
+@keyframes arc-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+/* marquee band, kept for the one context line */
 @keyframes wire {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
@@ -259,7 +268,6 @@
   }
 }
 
-/* scrollbars kept out of the composition */
 .scroll-thin {
   scrollbar-width: thin;
   scrollbar-color: var(--rule-strong) transparent;
@@ -275,19 +283,17 @@
   background: transparent;
 }
 
-/* focus: ink underline, no halo */
+/* focus: accent underline, no halo */
 :focus-visible {
   outline: 1px solid var(--accent);
   outline-offset: 1px;
 }
 
-/* mono numerals in tables */
 .tnum {
   font-variant-numeric: tabular-nums;
   font-family: var(--font-mono);
 }
 
-/* halftone block used sparingly as a data texture */
 .hatch {
   background-image: repeating-linear-gradient(
     45deg,
@@ -296,11 +302,15 @@
   );
 }
 
-/* select reset */
 select,
 input,
 textarea,
 button {
   font: inherit;
   color: inherit;
+}
+
+/* range inputs pick up the palette */
+input[type="range"] {
+  accent-color: var(--accent);
 }

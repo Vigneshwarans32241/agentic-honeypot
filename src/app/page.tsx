@@ -67,9 +67,9 @@ export default function Overview() {
           is evidence<span className="text-accent">.</span>
         </h1>
         <p className="mt-5 max-w-lg text-[12.5px] leading-relaxed text-muted">
-          Five instrumented decoys, each played by an autonomous agent, hold adversaries in
-          conversation long enough to be identified — tooling, wallet, cadence, locale and timezone.
-          Correlation turns engagements into human operators.
+          Five instrumented decoys, run from Chennai, hold adversaries in conversation long enough
+          to be identified — tooling, wallet, cadence, locale and timezone. Correlation turns
+          engagements into human operators, and every case is routed to a Tamil Nadu unit.
         </p>
       </section>
 
@@ -222,7 +222,7 @@ export default function Overview() {
       </section>
 
       <footer className="mt-14 flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-rule px-6 pt-4 lg:px-10">
-        <span className="text-[10.5px] text-dim">Honeynet/Ops v1.0.0</span>
+        <span className="text-[10.5px] text-dim">Honeynet/Ops v1.0.0 · Chennai</span>
         <span className="text-[10.5px] text-dim">Synthetic dataset — all subjects fabricated</span>
         <span className="ml-auto text-[10.5px] text-dim">Guardian active · {cases.length} case files</span>
       </footer>

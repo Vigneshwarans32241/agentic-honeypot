@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { cn } from "@/lib/utils";
+import { cn, hhmm } from "@/lib/utils";
 import { useHoneypot } from "@/lib/store";
 import { Dot } from "@/components/ui/primitives";
 
@@ -24,8 +24,7 @@ function useTheme() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
   useEffect(() => {
     const stored = window.localStorage.getItem("hno-theme") as "light" | "dark" | null;
-    const initial =
-      stored ?? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    const initial = stored ?? "light";
     setTheme(initial);
     document.documentElement.dataset.theme = initial;
   }, []);
@@ -55,7 +54,9 @@ export function Masthead() {
           <span className="text-[13px] font-medium tracking-[-0.01em]">
             Honeynet<span className="text-accent">/</span>Ops
           </span>
-          <span className="hidden text-[11px] text-dim sm:block">Suspect attribution grid</span>
+          <span className="hidden text-[11px] text-dim sm:block">
+            Chennai · Suspect attribution grid
+          </span>
         </Link>
 
         <div className="ml-auto flex items-center gap-4">
@@ -76,7 +77,7 @@ export function Masthead() {
             className="text-[11px] text-dim transition-colors hover:text-ink"
             aria-label="Toggle colour register"
           >
-            {theme === "light" ? "Dusk" : "Day"}
+            {theme === "light" ? "Dusk register" : "Day register"}
           </button>
         </div>
       </div>
@@ -117,7 +118,7 @@ export function Wire() {
         <span className="text-ink">{e.actor}</span> — {e.text}
       </span>
       <span className="tnum ml-auto hidden shrink-0 text-[10px] text-dim sm:block">
-        {new Date(e.ts).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} UTC
+        {hhmm(e.ts)} IST
       </span>
     </div>
   );

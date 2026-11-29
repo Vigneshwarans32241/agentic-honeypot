@@ -3,12 +3,23 @@
 import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
 
-export type Tone = "ink" | "accent" | "crit" | "high" | "med" | "low" | "ok" | "info" | "dim";
+export type Tone =
+  | "ink"
+  | "accent"
+  | "gold"
+  | "crit"
+  | "high"
+  | "med"
+  | "low"
+  | "ok"
+  | "info"
+  | "dim";
 
 /** Static text classes — Tailwind must see these literally to emit them. */
 export const TONE_CLASS: Record<Tone, string> = {
   ink: "text-ink",
   accent: "text-accent",
+  gold: "text-gold",
   crit: "text-crit",
   high: "text-high",
   med: "text-med",
@@ -21,6 +32,7 @@ export const TONE_CLASS: Record<Tone, string> = {
 const TONE_TEXT: Record<Tone, string> = {
   ink: "text-ink",
   accent: "text-accent",
+  gold: "text-gold",
   crit: "text-crit",
   high: "text-high",
   med: "text-med",
@@ -33,6 +45,7 @@ const TONE_TEXT: Record<Tone, string> = {
 const TONE_RULE: Record<Tone, string> = {
   ink: "bg-ink",
   accent: "bg-accent",
+  gold: "bg-gold",
   crit: "bg-crit",
   high: "bg-high",
   med: "bg-med",
