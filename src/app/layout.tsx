@@ -36,12 +36,18 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
       </head>
-      <body>
+      <body className="flex h-dvh flex-col overflow-hidden">
         <SimEngine />
-        <Masthead />
-        <Wire />
-        <main className="scroll-thin relative mx-auto max-w-[1560px] overflow-x-hidden pb-16">
-          <Boot>{children}</Boot>
+        {/* chrome is auto-height; main claims the rest, so pages can size
+            themselves against a real viewport instead of a guessed number */}
+        <div className="shrink-0">
+          <Masthead />
+          <Wire />
+        </div>
+        <main className="scroll-thin relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+          <div className="mx-auto h-full max-w-[1560px]">
+            <Boot>{children}</Boot>
+          </div>
         </main>
         <Toaster />
       </body>

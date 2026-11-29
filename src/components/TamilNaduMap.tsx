@@ -92,6 +92,7 @@ export function TamilNaduMap({
   className,
   compact = false,
   hideKey = false,
+  fitAvailable = false,
   activeCity,
   onSelectCity,
 }: {
@@ -99,6 +100,8 @@ export function TamilNaduMap({
   className?: string;
   compact?: boolean;
   hideKey?: boolean;
+  /** Fill the available box instead of holding a fixed aspect ratio. */
+  fitAvailable?: boolean;
   activeCity?: string | null;
   onSelectCity?: (name: string) => void;
 }) {
@@ -131,11 +134,28 @@ export function TamilNaduMap({
   );
 
   return (
-    <div className={cn("relative", className)}>
-      <div className={cn("flex gap-6", compact ? "flex-col gap-3" : "flex-col lg:flex-row")}>
+    <div
+      className={cn(
+        "relative",
+        fitAvailable && "flex min-h-0 flex-1 flex-col",
+        className,
+      )}
+    >
+      <div
+        className={cn(
+          "flex",
+          compact ? "gap-3" : "gap-6",
+          fitAvailable ? "min-h-0 flex-1 flex-col" : "flex-col lg:flex-row",
+        )}
+      >
         <svg
           viewBox={`0 0 ${W} ${H}`}
-          className={cn("w-full shrink-0 self-start", compact ? "max-w-[300px]" : "max-w-[430px]")}
+          className={cn(
+            "w-full shrink-0 self-start",
+            compact ? "max-w-[300px]" : "max-w-[430px]",
+            fitAvailable && "h-full max-w-none self-stretch object-contain",
+          )}
+          preserveAspectRatio="xMidYMid meet"
           role="img"
           aria-label="Tamil Nadu plate: caseload by district, decoy sensors and egress cities"
         >
@@ -423,7 +443,7 @@ export function TamilNaduMap({
         </svg>
 
         {/* -------- readout -------- */}
-        <div className="min-w-0 flex-1 lg:pt-1">
+        <div className={cn("min-w-0", fitAvailable ? "shrink-0" : "flex-1 lg:pt-1")}>
           {hoveredCity ? (
             <div className="border border-rule bg-surface-2 px-3 py-2.5">
               <p className="text-[12px] font-medium text-ink">{hoveredCity.name}</p>

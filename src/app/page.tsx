@@ -3,20 +3,51 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { useHoneypot } from "@/lib/store";
-import {
-  Chips,
-  Columns,
-  Dot,
-  Head,
-  Rule,
-  Stat,
-  Tag,
-} from "@/components/ui/primitives";
+import { Columns, Dot, Rule } from "@/components/ui/primitives";
 import { TamilNaduMap, type DistrictDatum } from "@/components/TamilNaduMap";
-import { EventLine, SEV_TONE, SessionRow, SuspectRow } from "@/components/Cards";
+import { EventLine, SEV_TONE } from "@/components/Cards";
 import { ARCHETYPE_LABEL, INTENT_LABEL } from "@/data/attacks";
-import { TN_DISTRICT_LOAD, TN_CITIES } from "@/data/tamilnadu";
-import { cn } from "@/lib/utils";
+import { TN_CITIES, TN_DISTRICT_LOAD } from "@/data/tamilnadu";
+import { cn, timeAgo } from "@/lib/utils";
+
+/* ------------------------------------------------------------------
+   Overview — one screen, no scrolling.
+
+   The page is a four-column grid pinned to the viewport height. Every
+   panel is a fixed-height list with the overflow hidden, so the shape
+   of the page is stable no matter how the simulation grows. Prose is
+   limited to a single line under the title; the rest is numbers.
+   ------------------------------------------------------------------ */
+
+function Panel({
+  title,
+  href,
+  meta,
+  children,
+  className,
+}: {
+  title: string;
+  href?: string;
+  meta?: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <section className={cn("flex min-h-0 flex-col", className)}>
+      <header className="mb-1.5 flex shrink-0 items-baseline justify-between gap-2 border-b border-rule pb-1">
+        <h2 className="text-[11.5px] font-medium tracking-[-0.01em] text-ink">{title}</h2>
+        {href ? (
+          <Link href={href} className="text-[10px] text-accent hover:underline">
+            all
+          </Link>
+        ) : meta ? (
+          <span className="text-[10px] text-dim">{meta}</span>
+        ) : null}
+      </header>
+      <div className="min-h-0 flex-1 overflow-hidden">{children}</div>
+    </section>
+  );
+}
 
 export default function Overview() {
   const sessions = useHoneypot((s) => s.sessions);
@@ -35,40 +66,18 @@ export default function Overview() {
   }, [sessions, suspects]);
 
   const top = useMemo(
-    () => [...suspects].sort((a, b) => b.threatScore - a.threatScore).slice(0, 6),
+    () => [...suspects].sort((a, b) => b.threatScore - a.threatScore).slice(0, 4),
     [suspects],
   );
   const recent = useMemo(
-    () => [...sessions].sort((a, b) => b.startedAt - a.startedAt).slice(0, 6),
+    () => [...sessions].sort((a, b) => b.startedAt - a.startedAt).slice(0, 4),
     [sessions],
   );
   const intents = useMemo(() => {
     const map = new Map<string, number>();
     for (const s of sessions) map.set(s.intent, (map.get(s.intent) ?? 0) + 1);
-    return [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+    return [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
   }, [sessions]);
-  // District caseload: count real case files by their jurisdiction, then
-  // fall back to the seeded load table for districts with no case yet.
-  const districtLoad = useMemo<DistrictDatum[]>(() => {
-    const counts = new Map<string, number>();
-    for (const c of cases) {
-      const j = c.jurisdiction ?? "";
-      const hit = Object.keys(TN_DISTRICT_LOAD).find((d) => j.includes(d));
-      if (hit) counts.set(hit, (counts.get(hit) ?? 0) + 1);
-    }
-    const all = new Set([...Object.keys(TN_DISTRICT_LOAD), ...TN_CITIES.map((c) => c.district)]);
-    return [...all].map((name) => {
-      const seeded = TN_DISTRICT_LOAD[name] ?? { cases: 0, sessions: 0 };
-      const city = TN_CITIES.find((c) => c.district === name);
-      return {
-        name,
-        cases: Math.max(counts.get(name) ?? 0, seeded.cases),
-        sessions: seeded.sessions,
-        archetype: (city ? "commodity-criminal" : "script-kiddie") as DistrictDatum["archetype"],
-      };
-    });
-  }, [cases]);
-
   const volume = useMemo(() => {
     const b = Array.from({ length: 24 }, () => 0);
     for (const s of sessions) {
@@ -78,163 +87,171 @@ export default function Overview() {
     return b.map((v) => v + 2);
   }, [sessions]);
 
+  const districtLoad = useMemo<DistrictDatum[]>(() => {
+    const counts = new Map<string, number>();
+    for (const c of cases) {
+      const hit = Object.keys(TN_DISTRICT_LOAD).find((d) => (c.jurisdiction ?? "").includes(d));
+      if (hit) counts.set(hit, (counts.get(hit) ?? 0) + 1);
+    }
+    const all = new Set([...Object.keys(TN_DISTRICT_LOAD), ...TN_CITIES.map((c) => c.district)]);
+    return [...all].map((name) => {
+      const seeded = TN_DISTRICT_LOAD[name] ?? { cases: 0, sessions: 0 };
+      return {
+        name,
+        cases: Math.max(counts.get(name) ?? 0, seeded.cases),
+        sessions: seeded.sessions,
+        archetype: "commodity-criminal" as DistrictDatum["archetype"],
+      };
+    });
+  }, [cases]);
+
+  const figures = [
+    { label: "Live", value: m.live, tone: m.live ? "accent" : "ink" },
+    { label: "Detections", value: m.det },
+    { label: "Dossiers", value: suspects.length },
+    { label: "Cases", value: cases.length },
+    { label: "Attribution", value: `${m.conf}%` },
+  ];
+
   return (
-    <div className="pb-10">
-      {/* ---- masthead statement, compressed ---- */}
-      <section className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 px-6 pb-5 pt-8 lg:px-10">
-        <div>
-          <h1 className="display text-[26px] leading-[1.05] sm:text-[32px]">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden px-5 pb-2 pt-3 lg:px-8">
+      {/* ---- title row: one line of prose, then figures ---- */}
+      <div className="mb-3 flex shrink-0 flex-wrap items-end justify-between gap-x-8 gap-y-2">
+        <div className="min-w-0">
+          <h1 className="text-[15px] font-medium tracking-[-0.01em] text-ink">
             Every conversation is evidence<span className="text-accent">.</span>
           </h1>
-          <p className="mt-2 max-w-md text-[11.5px] leading-relaxed text-muted">
-            Five decoys run from Chennai. Every case routes to a Tamil Nadu unit.
+          <p className="mt-0.5 text-[10.5px] text-dim">
+            Five decoys · Chennai command · every case to a Tamil Nadu unit
           </p>
         </div>
-        <div className="flex items-end gap-6 sm:gap-9">
-          {[
-            { label: "Live", value: m.live, note: "now", tone: m.live ? "accent" : "ink" },
-            { label: "Detections", value: m.det, note: `${m.crit} critical` },
-            { label: "Dossiers", value: suspects.length, note: `${suspects.filter((p) => p.status === "referred").length} referred` },
-            { label: "Attribution", value: `${m.conf}%`, note: "mean" },
-          ].map((f) => (
+        <div className="flex items-end gap-5 sm:gap-7">
+          {figures.map((f) => (
             <div key={f.label}>
-              <p className="text-[10px] text-dim">{f.label}</p>
-              <p className={cn("display mt-0.5 text-[22px]", f.tone === "accent" ? "text-accent" : "text-ink")}>
+              <p className="text-[9.5px] text-dim">{f.label}</p>
+              <p
+                className={cn(
+                  "display text-[19px] leading-tight",
+                  f.tone === "accent" ? "text-accent" : "text-ink",
+                )}
+              >
                 {f.value}
               </p>
-              <p className="text-[9.5px] text-dim">{f.note}</p>
             </div>
           ))}
         </div>
-      </section>
+      </div>
 
-      {/* ---- plate + ranking/agent wire, sharing one band ---- */}
-      <section className="grid gap-x-10 gap-y-8 px-6 pt-5 lg:grid-cols-[minmax(0,300px)_1fr] lg:px-10">
-        <div>
-          <Head title="Operating picture" meta="Caseload by district." className="px-0 pb-1 pt-0" />
-          <TamilNaduMap districts={districtLoad} compact hideKey />
+      {/* ---- the grid: fills the rest of the screen ---- */}
+      <div className="grid min-h-0 flex-1 gap-x-7 gap-y-4 overflow-hidden lg:grid-cols-[300px_1fr_1fr_0.9fr]">
+        {/* plate */}
+        <div className="flex min-h-0 flex-col">
+          <Panel title="Operating picture" meta="caseload" className="min-h-0 flex-1">
+            <TamilNaduMap districts={districtLoad} compact hideKey fitAvailable />
+          </Panel>
         </div>
 
-        <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:content-start">
-          <div>
-            <Head
-              title="Threat ranking"
-              meta="Composite score."
-              right={<Link href="/suspects" className="text-[10.5px] text-accent hover:underline">All</Link>}
-              className="px-0 pb-1 pt-0"
-            />
-            <div>
-              {top.slice(0, 5).map((p) => (
-                <SuspectRow key={p.id} profile={p} />
+        {/* ranking + intent */}
+        <div className="flex min-h-0 flex-col gap-4">
+          <Panel title="Threat ranking" href="/suspects" className="min-h-0 flex-[1.15]">
+            <div className="flex h-full flex-col">
+              {top.map((p, i) => (
+                <div key={p.id} className="flex items-baseline gap-2 py-[3px] last:border-0">
+                  <span className="tnum w-3 shrink-0 text-[9.5px] text-dim">{i + 1}</span>
+                  <span className="min-w-0 flex-1 truncate text-[11px] text-ink">{p.callsign}</span>
+                  <span className="tnum shrink-0 text-[10px] text-dim">{Math.round(p.threatScore)}</span>
+                </div>
               ))}
             </div>
-            <div className="mt-5">
-              <Head
-                title="Intent"
-                meta="Trailing 30 days."
-                className="px-0 pb-1 pt-0"
-              />
-              <div className="space-y-1.5">
-                {intents.slice(0, 4).map(([intent, count]) => (
-                  <div key={intent} className="flex items-center gap-2.5">
-                    <span className="w-[92px] shrink-0 truncate text-[10.5px] text-muted">
-                      {INTENT_LABEL[intent as keyof typeof INTENT_LABEL]}
-                    </span>
-                    <Rule value={(count / intents[0][1]) * 100} tone="ink" />
-                    <span className="tnum w-4 text-right text-[10px] text-dim">{count}</span>
-                  </div>
-                ))}
-              </div>
+          </Panel>
+          <Panel title="Intent" meta="30d" className="min-h-0 flex-1">
+            <div className="flex h-full flex-col justify-center gap-1.5">
+              {intents.map(([intent, count]) => (
+                <div key={intent} className="flex items-center gap-2">
+                  <span className="w-[86px] shrink-0 truncate text-[10px] text-muted">
+                    {INTENT_LABEL[intent as keyof typeof INTENT_LABEL]}
+                  </span>
+                  <Rule value={(count / intents[0][1]) * 100} tone="ink" />
+                  <span className="tnum w-3 text-right text-[9.5px] text-dim">{count}</span>
+                </div>
+              ))}
             </div>
-          </div>
+          </Panel>
+        </div>
 
-          <div>
-            <Head
-              title="Agent activity"
-              meta="Newest first."
-              right={<span className="flex items-center gap-1.5 text-[10px] text-dim"><Dot tone="ok" pulse />mesh healthy</span>}
-              className="px-0 pb-1 pt-0"
-            />
-            <div>
-              {events.slice(0, 6).map((e) => (
+        {/* wire + volume */}
+        <div className="flex min-h-0 flex-col gap-4">
+          <Panel
+            title="Agent activity"
+            meta="live"
+            className="min-h-0 flex-[1.6]"
+          >
+            <div className="flex h-full flex-col">
+              {events.slice(0, 5).map((e) => (
                 <EventLine key={e.id} ts={e.ts} actor={e.actor} text={e.text} level={e.level} />
               ))}
             </div>
-            <div className="mt-4">
-              <div className="flex items-baseline justify-between">
-                <p className="text-[10.5px] text-dim">Engagement volume · 14 days</p>
-                <p className="tnum text-[9.5px] text-dim">now</p>
-              </div>
-              <Columns data={volume} className="mt-1 h-9" highlightIndex={[22, 23]} />
+          </Panel>
+          <Panel title="Volume" meta="14d" className="min-h-0 flex-1">
+            <div className="flex h-full flex-col justify-end pb-0.5">
+              <Columns data={volume} className="h-full min-h-0" highlightIndex={[22, 23]} />
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ---- engagements + fleet + campaigns in one three-column band ---- */}
-      <section className="mt-8 grid gap-x-10 gap-y-8 px-6 lg:grid-cols-3 lg:px-10">
-        <div>
-          <Head
-            title="Recent engagements"
-            meta="Newest conversations."
-            right={<Link href="/sessions" className="text-[10.5px] text-accent hover:underline">Console</Link>}
-            className="px-0 pb-1 pt-0"
-          />
-          <div>
-            {recent.slice(0, 5).map((s) => (
-              <SessionRow key={s.id} session={s} />
-            ))}
-          </div>
+          </Panel>
         </div>
 
-        <div>
-          <Head
-            title="Decoy fleet"
-            meta="Fidelity and yield."
-            right={<Link href="/honeypots" className="text-[10.5px] text-accent hover:underline">Manage</Link>}
-            className="px-0 pb-1 pt-0"
-          />
-          <div>
-            {services.map((s) => (
-              <div key={s.id} className="flex items-center gap-2 py-[5px]">
-                <Dot tone={s.status === "online" ? "ok" : s.status === "degraded" ? "med" : "crit"} />
-                <span className="min-w-0 flex-1 truncate text-[11px] text-ink">{s.name}</span>
-                <span className="w-10 shrink-0"><Rule value={s.deceptionScore} tone="ink" /></span>
-                <span className="tnum w-5 text-right text-[10px] text-dim">
-                  {Math.round(s.deceptionScore)}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <Head
-            title="Campaigns"
-            meta="Correlated operations."
-            right={<Link href="/campaigns" className="text-[10.5px] text-accent hover:underline">Tracker</Link>}
-            className="px-0 pb-1 pt-0"
-          />
-          <div className="flex flex-col gap-2.5">
-            {campaigns.slice(0, 4).map((c) => (
-              <div key={c.id} className="flex items-start gap-2">
-                <span className="mt-1.5 flex shrink-0"><Dot tone={SEV_TONE[c.severity]} /></span>
-                <div className="min-w-0">
-                  <p className="truncate text-[11.5px] leading-snug text-ink">{c.name}</p>
-                  <p className="text-[10px] text-dim">
-                    {ARCHETYPE_LABEL[c.actor]} · {c.sessionCount} sessions · {c.status}
-                  </p>
+        {/* engagements + fleet + campaigns */}
+        <div className="flex min-h-0 flex-col gap-4">
+          <Panel title="Engagements" href="/sessions" className="min-h-0 flex-[1.3]">
+            <div className="flex h-full flex-col">
+              {recent.map((s) => (
+                <div key={s.id} className="flex items-baseline gap-2 py-[3px]">
+                  <Dot tone={s.status === "live" ? "ok" : "dim"} />
+                  <span className="min-w-0 flex-1 truncate text-[11px] text-ink">
+                    {s.attackerHandle}
+                  </span>
+                  <span className="tnum shrink-0 text-[9.5px] text-dim">{timeAgo(s.startedAt)}</span>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          </Panel>
+          <Panel title="Fleet" href="/honeypots" className="min-h-0 flex-1">
+            <div className="flex h-full flex-col justify-center gap-1">
+              {services.map((s) => (
+                <div key={s.id} className="flex items-center gap-1.5">
+                  <Dot tone={s.status === "online" ? "ok" : s.status === "degraded" ? "med" : "crit"} />
+                  <span className="min-w-0 flex-1 truncate text-[10px] text-ink">{s.name}</span>
+                  <span className="tnum w-4 shrink-0 text-right text-[9.5px] text-dim">
+                    {Math.round(s.deceptionScore)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </Panel>
+          <Panel title="Campaigns" href="/campaigns" className="min-h-0 flex-[0.9]">
+            <div className="flex h-full flex-col justify-center gap-1">
+              {campaigns.slice(0, 3).map((c) => (
+                <div key={c.id} className="flex items-center gap-1.5">
+                  <span className="shrink-0">
+                    <Dot tone={SEV_TONE[c.severity]} />
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-[10px] text-ink">{c.name}</span>
+                  <span className="tnum shrink-0 text-[9.5px] text-dim">{c.sessionCount}</span>
+                </div>
+              ))}
+            </div>
+          </Panel>
         </div>
-      </section>
+      </div>
 
-      <footer className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-rule px-6 pt-4 lg:px-10">
-        <span className="text-[10.5px] text-dim">Honeynet/Ops v1.0.0 · Chennai</span>
-        <span className="text-[10.5px] text-dim">Synthetic dataset — all subjects fabricated</span>
-        <span className="ml-auto text-[10.5px] text-dim">Guardian active · {cases.length} case files</span>
+      {/* ---- one footer line, pinned ---- */}
+      <footer className="mt-2 flex shrink-0 flex-wrap items-center gap-x-4 gap-y-0.5 border-t border-rule pt-1.5">
+        <span className="text-[9.5px] text-dim">Honeynet/Ops v1.0.0 · Chennai</span>
+        <span className="hidden text-[9.5px] text-dim sm:inline">
+          Synthetic dataset — all subjects fabricated
+        </span>
+        <span className="ml-auto text-[9.5px] text-dim">
+          Guardian active · deception policy enforced
+        </span>
       </footer>
     </div>
   );

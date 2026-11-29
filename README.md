@@ -123,7 +123,7 @@ In the UI, each agent exposes its **live reasoning trace**, autonomy level and a
 | Colour | Charcoal ink on ivory paper; dusty purple + gold accents | Purple for action, gold reserved for consequence |
 | Map | Chennai city plate — coast, rivers, arterials, quarters | Local caseload, not a world feed; no globe needed |
 | Severity | Oxide pigments (crimson → clay → ochre → slate-sage) | Survives monochrome exports and colour-blind review |
-| Density | Overview fits one screen: plate shares a band with lists, three-column footer band | Seven stacked bands made the page scroll for no reason |
+| Density | Overview is a fixed one-screen grid: four columns, every panel a fixed-height list with hidden overflow | The page shape must not change as the simulation grows |
 | Density | Generous grouping, no rule on every row | A hairline between every row is a mesh, not a hierarchy |
 | Labels | Plain sentence-case text; mono reserved for numerals | Micro-labels everywhere flatten the page |
 | Motion | 90ms colour transitions, one pulsing ink dot | Calm realtime; disabled under `prefers-reduced-motion` |
