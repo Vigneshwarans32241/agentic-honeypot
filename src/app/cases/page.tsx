@@ -2,37 +2,34 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import {
-  Building2,
-  CheckCircle2,
-  ClipboardList,
-  Download,
-  FileText,
-  Gavel,
-  Lock,
-  Scale,
-  ShieldCheck,
-  Timer,
-  UserCog,
-} from "lucide-react";
+import { Download } from "lucide-react";
 import { useHoneypot } from "@/lib/store";
-import { Badge, Empty, Panel, PanelHeader, Segmented } from "@/components/ui/primitives";
+import {
+  Btn,
+  Def,
+  Dot,
+  Empty,
+  Head,
+  Rule,
+  Stat,
+  Tag,
+  Tabs,
+} from "@/components/ui/primitives";
 import { cn, dateTime, timeAgo } from "@/lib/utils";
 import type { CaseFile } from "@/lib/types";
 
 type Filter = "all" | "draft" | "under-review" | "referred" | "closed";
 
-const STATUS_TONE: Record<CaseFile["status"], "dim" | "warn" | "ok" | "accent"> = {
+const STATUS_TONE: Record<CaseFile["status"], "dim" | "med" | "ok" | "info"> = {
   draft: "dim",
-  "under-review": "warn",
+  "under-review": "med",
   referred: "ok",
-  closed: "accent",
+  closed: "info",
 };
 
-export default function CasesPage() {
+export default function Cases() {
   const cases = useHoneypot((s) => s.cases);
   const suspects = useHoneypot((s) => s.suspects);
-  const setStatus = useHoneypot((s) => s.setProfileStatus);
   const [filter, setFilter] = useState<Filter>("all");
   const [selected, setSelected] = useState<string | null>(cases[0]?.id ?? null);
   const [exported, setExported] = useState<string | null>(null);
@@ -71,179 +68,185 @@ export default function CasesPage() {
   };
 
   return (
-    <div className="grid grid-cols-1 gap-4 p-5 xl:grid-cols-[minmax(0,380px)_1fr]">
-      <Panel className="h-fit">
-        <PanelHeader
-          title="Case files"
-          subtitle={`${cases.length} evidentiary packages`}
-          icon={<ClipboardList />}
-        />
-        <div className="border-b border-hair p-3">
-          <Segmented
-            value={filter}
-            onChange={setFilter}
-            options={[
-              { value: "all", label: "All" },
-              { value: "draft", label: "Draft" },
-              { value: "under-review", label: "Review" },
-              { value: "referred", label: "Referred" },
-            ]}
-          />
+    <div>
+      <section className="flex flex-wrap items-end justify-between gap-4 border-b border-rule px-5 py-5 lg:px-7">
+        <div>
+          <p className="eyebrow">Chapter 07 / Caseload</p>
+          <h1 className="headline mt-2 text-[30px] lg:text-[38px]">
+            Referral packages
+          </h1>
+          <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-muted">
+            Each dossier above the confidence threshold can be sealed into an evidentiary package:
+            subject artefacts, integrity hashes and a disclosure posture for the receiving authority.
+          </p>
         </div>
-        <div className="scroll-thin max-h-[640px] overflow-y-auto">
-          {list.length ? (
-            list.map((c) => {
-              const p = suspects.find((x) => x.id === c.profileId);
-              return (
-                <button
-                  key={c.id}
-                  onClick={() => setSelected(c.id)}
-                  className={cn(
-                    "w-full border-b border-hair/60 px-3.5 py-2.5 text-left transition-colors last:border-0",
-                    active?.id === c.id ? "bg-white/[0.045]" : "hover:bg-white/[0.02]",
-                  )}
-                >
-                  <div className="flex items-center gap-1.5">
-                    <span className="mono text-[10px] text-dim">{c.id}</span>
-                    <Badge tone={STATUS_TONE[c.status]} className="ml-auto text-[8.5px]">{c.status}</Badge>
-                  </div>
-                  <p className="mt-0.5 truncate text-[12px] font-semibold text-ink">{p?.callsign ?? "Unknown subject"}</p>
-                  <p className="truncate text-[10px] text-dim">{c.jurisdiction}</p>
-                  <div className="mono mt-1 flex items-center justify-between text-[9px] text-dim">
-                    <span>{c.evidenceCount} artefacts</span>
-                    <span>{timeAgo(c.updatedAt)}</span>
-                  </div>
-                </button>
-              );
-            })
-          ) : (
-            <Empty icon={<FileText />} title="No cases in this state" hint="Open a case from any suspect dossier." />
-          )}
+        <div className="grid grid-cols-3 divide-x divide-rule border border-rule">
+          <Stat label="Open" value={cases.filter((c) => c.status !== "closed").length} className="border-l-0 px-3 py-2" />
+          <Stat label="Referred" value={cases.filter((c) => c.status === "referred").length} className="px-3 py-2" />
+          <Stat label="Artefacts" value={cases.reduce((a, c) => a + c.evidenceCount, 0)} className="px-3 py-2" />
         </div>
-      </Panel>
+      </section>
 
-      {active && profile ? (
-        <div className="space-y-4">
-          <Panel>
-            <PanelHeader
-              title={
-                <span className="flex items-center gap-2">
-                  <span className="mono text-[11px] text-dim">{active.id}</span>
-                  {active.title}
-                </span>
-              }
-              subtitle={`Subject ${profile.callsign} · ${profile.id}`}
-              icon={<FileText />}
-              right={
-                <button
-                  onClick={() => exportCase(active)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-accent/30 bg-accent/10 px-2.5 py-1.5 text-[10.5px] font-medium text-accent transition-colors hover:bg-accent/20"
-                >
-                  {exported === active.id ? <CheckCircle2 className="size-3" /> : <Download className="size-3" />}
-                  {exported === active.id ? "Exported" : "Export package"}
-                </button>
-              }
+      <div className="grid xl:grid-cols-[340px_minmax(0,1fr)]">
+        <aside className="border-b border-rule xl:border-b-0 xl:border-r">
+          <div className="border-b border-rule px-2 pt-1">
+            <Tabs
+              value={filter}
+              onChange={setFilter}
+              options={[
+                { value: "all", label: "All", count: cases.length },
+                { value: "draft", label: "Draft" },
+                { value: "under-review", label: "Review" },
+                { value: "referred", label: "Referred" },
+              ]}
             />
-            <div className="grid grid-cols-2 gap-x-6 gap-y-1 px-4 py-2 sm:grid-cols-4">
-              <Field icon={<UserCog />} label="Handler" value={active.handler} />
-              <Field icon={<Building2 />} label="Jurisdiction" value={active.jurisdiction} />
-              <Field icon={<Timer />} label="Opened" value={dateTime(active.createdAt)} />
-              <Field icon={<ShieldCheck />} label="Evidence" value={`${active.evidenceCount} artefacts`} />
-            </div>
-            <div className="border-t border-hair px-4 py-3">
-              <p className="label mb-1">Assessment summary</p>
-              <p className="text-[12px] leading-relaxed text-muted">{active.summary}</p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 border-t border-hair px-4 py-2.5">
-              <span className="label">Set status</span>
-              {(["draft", "under-review", "referred", "closed"] as const).map((s) => (
-                <button
-                  key={s}
-                  onClick={() => setStatus(profile.id, s === "closed" ? "dormant" : "referred")}
-                  className={cn(
-                    "rounded-md border px-2 py-1 text-[10px] font-medium transition-colors",
-                    active.status === s
-                      ? "border-accent/40 bg-accent/15 text-accent"
-                      : "border-hair bg-white/[0.02] text-dim hover:text-ink",
-                  )}
-                >
-                  {s}
-                </button>
-              ))}
-              <Link
-                href={`/suspects?id=${profile.id}`}
-                className="ml-auto text-[10.5px] text-accent hover:underline"
-              >
-                Open full dossier →
-              </Link>
-            </div>
-          </Panel>
-
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <Panel>
-              <PanelHeader title="Evidence manifest" subtitle="Sealed artefacts with integrity hashes" icon={<Lock />} />
-              <div className="scroll-thin max-h-[300px] divide-y divide-hair/60 overflow-y-auto">
-                {[
-                  ["Session transcripts", "JSONL", profile.sessionIds.length * 2],
-                  ["Keystroke timing profiles", "CSV", profile.sessionIds.length],
-                  ["Network flow records", "PCAP-NG", profile.sessionIds.length * 3],
-                  ["Tooling hashes", "SHA-256", 4],
-                  ["Wallet addresses", "TXT", profile.fingerprint.wallets.length || 1],
-                  ["MITRE technique mappings", "STIX 2.1", profile.fingerprint.ttps.length],
-                  ["Agent decision log", "JSONL", 22],
-                ].map(([name, format, count], i) => (
-                  <div key={name as string} className="flex items-center gap-2 px-3.5 py-2">
-                    <span className="mono grid size-5 shrink-0 place-items-center rounded bg-white/[0.05] text-[8.5px] text-dim">{i + 1}</span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-[11px] font-medium text-ink">{name}</p>
-                      <p className="mono text-[9px] text-dim">{count} items · {format}</p>
-                    </div>
-                    <span className="mono shrink-0 text-[8.5px] text-emerald-300/80">sealed</span>
-                  </div>
-                ))}
-              </div>
-            </Panel>
-
-            <Panel>
-              <PanelHeader title="Legal & handling" subtitle="Chain of custody and disclosure posture" icon={<Scale />} />
-              <div className="space-y-2 p-3.5">
-                {[
-                  [Gavel, "Disclosure basis", "Computer Misuse Act analogue + local cybercrime statute; evidence gathered via authorised deception infrastructure."],
-                  [ShieldCheck, "Chain of custody", "Append-only log with per-record SHA-256; timestamps anchored every 60s."],
-                  [Scale, "Admissibility note", "Honeypot engagement is non-coercive; no privilege or entrapment concerns flagged by GUARDIAN review."],
-                  [Lock, "PII handling", "Subject artefacts retained; third-party PII redacted at export."],
-                ].map(([Icon, title, body], i) => {
-                  const I = Icon as React.ElementType;
-                  return (
-                    <div key={i} className="flex gap-2.5 rounded-lg border border-hair bg-black/25 px-2.5 py-2">
-                      <I className="mt-0.5 size-3.5 shrink-0 text-accent/70" />
-                      <div>
-                        <p className="text-[11px] font-medium text-ink">{title as string}</p>
-                        <p className="mt-0.5 text-[10px] leading-snug text-dim">{body as string}</p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </Panel>
           </div>
-        </div>
-      ) : (
-        <Panel>
-          <Empty icon={<FileText />} title="No case selected" hint="Open a dossier and create a case file to begin an evidentiary package." />
-        </Panel>
-      )}
-    </div>
-  );
-}
+          <div className="scroll-thin max-h-[640px] overflow-y-auto">
+            {list.length ? (
+              list.map((c) => {
+                const p = suspects.find((x) => x.id === c.profileId);
+                return (
+                  <button
+                    key={c.id}
+                    onClick={() => setSelected(c.id)}
+                    className={cn(
+                      "block w-full border-b border-rule px-3.5 py-2.5 text-left transition-colors last:border-0",
+                      active?.id === c.id ? "bg-surface-2" : "hover:bg-surface-2",
+                    )}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="tnum text-[9.5px] text-dim">{c.id}</span>
+                      <Tag tone={STATUS_TONE[c.status]} className="ml-auto">{c.status}</Tag>
+                    </div>
+                    <p className="mt-1 truncate text-[11.5px] font-medium text-ink">{p?.callsign ?? "Unknown"}</p>
+                    <p className="truncate text-[9.5px] text-dim">{c.jurisdiction}</p>
+                    <div className="mt-1 flex items-center justify-between">
+                      <span className="tnum text-[9px] text-dim">{c.evidenceCount} artefacts</span>
+                      <span className="tnum text-[9px] text-dim">{timeAgo(c.updatedAt)}</span>
+                    </div>
+                  </button>
+                );
+              })
+            ) : (
+              <Empty title="No cases in this state" hint="Open a case from any suspect dossier." />
+            )}
+          </div>
+        </aside>
 
-function Field({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
-  return (
-    <div className="flex items-start gap-1.5 py-1">
-      <span className="mt-0.5 text-dim [&_svg]:size-3">{icon}</span>
-      <div className="min-w-0">
-        <p className="label text-[8px]">{label}</p>
-        <p className="truncate text-[11px] text-ink">{value}</p>
+        {active && profile ? (
+          <div className="min-w-0">
+            <section className="border-b border-rule px-5 py-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="tnum text-[9.5px] text-dim">{active.id}</span>
+                    <Tag tone={STATUS_TONE[active.status]}>{active.status}</Tag>
+                  </div>
+                  <h2 className="headline mt-1.5 text-[22px]">{profile.callsign}</h2>
+                  <p className="mt-0.5 text-[10.5px] text-dim">
+                    Subject {profile.id}
+                    <span className="px-1.5 text-rule-strong">/</span>
+                    {active.handler}
+                    <span className="px-1.5 text-rule-strong">/</span>
+                    {active.jurisdiction}
+                  </p>
+                </div>
+                <Btn tone="accent" onClick={() => exportCase(active)}>
+                  <Download className="size-3" />
+                  {exported === active.id ? "Exported" : "Export package"}
+                </Btn>
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-x-6 sm:grid-cols-4">
+                <Def k="Opened" v={dateTime(active.createdAt)} />
+                <Def k="Updated" v={timeAgo(active.updatedAt)} />
+                <Def k="Evidence" v={`${active.evidenceCount} artefacts`} />
+                <Def k="Confidence" v={`${profile.confidence}%`} />
+              </div>
+            </section>
+
+            <section className="border-b border-rule">
+              <Head index="07.1" title="Assessment summary" meta="as it will be transmitted" />
+              <div className="px-5 py-3">
+                <p className="text-[12px] leading-[1.75] text-ink">{active.summary}</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 border-t border-rule px-5 py-2">
+                <span className="eyebrow">Set status</span>
+                {(["draft", "under-review", "referred", "closed"] as const).map((s) => (
+                  <button
+                    key={s}
+                    className={cn(
+                      "border px-1.5 py-0.5 text-[9px] uppercase tracking-[0.06em] transition-colors",
+                      active.status === s
+                        ? "border-accent bg-accent/10 text-accent"
+                        : "border-rule text-dim hover:border-ink hover:text-ink",
+                    )}
+                  >
+                    {s}
+                  </button>
+                ))}
+                <Link href={`/suspects?id=${profile.id}`} className="eyebrow ml-auto text-accent">
+                  Full dossier
+                </Link>
+              </div>
+            </section>
+
+            <section className="grid lg:grid-cols-2">
+              <div className="border-b border-rule lg:border-b-0 lg:border-r">
+                <Head index="07.2" title="Evidence manifest" meta="sealed, hashed" />
+                <table className="w-full">
+                  <tbody>
+                    {[
+                      ["Session transcripts", "JSONL", profile.sessionIds.length * 2],
+                      ["Keystroke timing", "CSV", profile.sessionIds.length],
+                      ["Network flow records", "PCAP-NG", profile.sessionIds.length * 3],
+                      ["Tooling hashes", "SHA-256", 4],
+                      ["Wallet addresses", "TXT", profile.fingerprint.wallets.length || 1],
+                      ["MITRE mappings", "STIX 2.1", profile.fingerprint.ttps.length],
+                      ["Agent decision log", "JSONL", 22],
+                    ].map(([name, fmt, count], i) => (
+                      <tr key={name as string} className="border-b border-rule last:border-0">
+                        <td className="tnum w-7 px-3.5 py-1.5 align-top text-[9px] text-dim">
+                          {String(i + 1).padStart(2, "0")}
+                        </td>
+                        <td className="py-1.5">
+                          <p className="text-[10.5px] text-ink">{name}</p>
+                          <p className="tnum text-[9px] text-dim">{count} items · {fmt}</p>
+                        </td>
+                        <td className="tnum w-16 px-3.5 py-1.5 text-right align-top text-[9px] text-ok">sealed</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div>
+                <Head index="07.3" title="Legal & handling" meta="chain of custody" />
+                <div className="px-5 py-3">
+                  {[
+                    ["Disclosure basis", "Evidence gathered via authorised deception infrastructure; no coercion, no privilege breach."],
+                    ["Chain of custody", "Append-only log, per-record SHA-256, 60s anchors."],
+                    ["Admissibility note", "Non-coercive engagement; guardian review found no entrapment concern."],
+                    ["PII handling", "Subject artefacts retained; third-party PII redacted at export."],
+                  ].map(([t, b]) => (
+                    <div key={t} className="border-b border-rule py-2 last:border-0">
+                      <p className="text-[10.5px] font-medium text-ink">{t}</p>
+                      <p className="mt-0.5 text-[10px] leading-relaxed text-dim">{b}</p>
+                    </div>
+                  ))}
+                  <div className="mt-2 flex items-center gap-2 border-t border-ink pt-2">
+                    <Dot tone="ok" />
+                    <span className="eyebrow">Guardian sign-off recorded</span>
+                    <Rule value={100} tone="ok" className="ml-auto w-16" />
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        ) : (
+          <div className="p-4">
+            <Empty title="No case selected" hint="Open a dossier and create a case file to begin an evidentiary package." />
+          </div>
+        )}
       </div>
     </div>
   );

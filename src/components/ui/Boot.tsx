@@ -7,15 +7,16 @@ export function Boot({ children }: { children: React.ReactNode }) {
   const hydrated = useHoneypot((s) => s.hydrated);
   if (!hydrated) {
     return (
-      <div className="flex min-h-[70vh] flex-col items-center justify-center gap-3">
-        <div className="relative grid size-11 place-items-center rounded-xl border border-accent/30 bg-accent/10 text-accent">
-          <span className="mono text-[15px]">◎</span>
-          <span className="pulse-ring absolute inset-0 rounded-xl text-accent/50" />
+      <div className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-6">
+        <div className="border-t border-ink pt-3">
+          <p className="eyebrow">Initialising decoy grid</p>
+          <p className="mt-3 text-[13px] leading-relaxed text-muted">
+            Generating correlated engagement dataset, agent mesh and attribution graph.
+          </p>
+          <div className="mt-4 h-[3px] w-full bg-rule">
+            <div className="h-full w-1/3 bg-accent" />
+          </div>
         </div>
-        <p className="mono text-[11px] tracking-wider text-dim">INITIALISING DECOY GRID…</p>
-        <p className="max-w-xs text-center text-[10.5px] leading-relaxed text-dim/70">
-          Generating correlated engagement dataset, agent mesh and attribution graph.
-        </p>
       </div>
     );
   }

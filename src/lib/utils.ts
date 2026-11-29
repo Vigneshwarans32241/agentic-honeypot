@@ -94,26 +94,13 @@ export function shortHash(str: string, len = 12): string {
 export function severityColor(sev: string): string {
   switch (sev) {
     case "critical":
-      return "text-rose-300 bg-rose-500/10 border-rose-500/30";
+      return "text-crit";
     case "high":
-      return "text-orange-300 bg-orange-500/10 border-orange-500/30";
+      return "text-high";
     case "medium":
-      return "text-amber-300 bg-amber-500/10 border-amber-500/30";
+      return "text-med";
     default:
-      return "text-sky-300 bg-sky-500/10 border-sky-500/30";
-  }
-}
-
-export function severityDot(sev: string): string {
-  switch (sev) {
-    case "critical":
-      return "bg-rose-400 shadow-[0_0_8px_2px] shadow-rose-500/50";
-    case "high":
-      return "bg-orange-400 shadow-[0_0_8px_2px] shadow-orange-500/50";
-    case "medium":
-      return "bg-amber-400 shadow-[0_0_8px_2px] shadow-amber-500/40";
-    default:
-      return "bg-sky-400 shadow-[0_0_8px_2px] shadow-sky-500/40";
+      return "text-low";
   }
 }
 

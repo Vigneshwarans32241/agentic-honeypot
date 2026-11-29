@@ -12,6 +12,12 @@ attribution confidence, and a third packages the result as **law-enforcement cas
 Built with **Next.js 15, React 19, TypeScript (strict) and Tailwind CSS v4**, with a Zustand
 simulation engine driving live traffic, agent reasoning traces and attribution in the browser.
 
+The interface is set in a **Swiss editorial** register rather than the usual dark-glass
+dashboard: hairline rules carry the structure, typography carries the hierarchy, one accent
+(International Orange) is used deliberately, and exactly zero gradients, glows or rounded cards.
+Severity is encoded as restrained oxide pigments so it survives monochrome and low-vision use,
+and the whole thing ships in a light and a dusk register that follow the OS preference.
+
 ---
 
 ## Quick start
@@ -74,6 +80,22 @@ In the UI, each agent exposes its **live reasoning trace**, autonomy level and a
 | `/intel` | Threat geography, hostile ASNs, MITRE coverage, crypto-crime watchlist |
 | `/audit` | Hash-chained audit trail of every agent decision |
 | `/settings` | Rules of engagement, autonomy limits, simulation control |
+
+### Design system
+
+| Decision | Choice | Why |
+|---|---|---|
+| Structure | 1px hairline rules, not cards or shadows | Rules carry data; boxes frame it (and read as template) |
+| Corners | 2px, and only where a control needs an edge | Rounded corners are a softening this system refuses |
+| Type | One grotesque (Geist) + one mono (Geist Mono) for numerals | Hierarchy from size and weight, never colour |
+| Colour | Paper/ink neutrals + one accent `#FF4F00` | Accent marks action and one callout per viewport |
+| Severity | Oxide pigments (crimson → clay → ochre → slate-sage) | Survives monochrome exports and colour-blind review |
+| Density | Ledger rows, marginalia, index numbering (`04.3`) | Built for analysts who live in tables |
+| Motion | 90ms colour transitions, one pulsing ink dot | Calm realtime; disabled under `prefers-reduced-motion` |
+| Modes | Light + dusk, resolved before first paint | No flash, respects `prefers-color-scheme` |
+
+Tokens live in `src/app/globals.css`; the primitives in `src/components/ui/primitives.tsx`
+(`Head`, `Stat`, `Figure`, `Rule`, `Chips`, `Tabs`, `Def`) are the whole vocabulary.
 
 ### Interactive highlights
 

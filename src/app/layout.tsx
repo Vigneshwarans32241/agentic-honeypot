@@ -2,8 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import "./globals.css";
-import { Sidebar } from "@/components/shell/Sidebar";
-import { Topbar } from "@/components/shell/Topbar";
+import { Masthead, Wire } from "@/components/shell/Masthead";
 import { Toaster } from "@/components/shell/Toaster";
 import { SimEngine } from "@/components/shell/SimEngine";
 import { Boot } from "@/components/ui/Boot";
@@ -16,8 +15,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#05070c",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fbfbf9" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d0d0c" },
+  ],
 };
+
+/** Applies the stored/preferred register before first paint (no flash). */
+const THEME_INIT = `(function(){try{var s=localStorage.getItem('hno-theme');var d=s||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=d;}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -28,19 +33,16 @@ export default function RootLayout({
       className={`${GeistSans.variable} ${GeistMono.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+      </head>
       <body>
-        <div className="app-backdrop" />
-        <div className="app-grid" />
         <SimEngine />
-        <div className="relative z-10 flex h-dvh overflow-hidden">
-          <Sidebar />
-          <div className="flex min-w-0 flex-1 flex-col">
-            <Topbar />
-            <main className="scroll-thin relative flex-1 overflow-y-auto overflow-x-hidden">
-              <Boot>{children}</Boot>
-            </main>
-          </div>
-        </div>
+        <Masthead />
+        <Wire />
+        <main className="scroll-thin relative mx-auto max-w-[1560px] overflow-x-hidden pb-16">
+          <Boot>{children}</Boot>
+        </main>
         <Toaster />
       </body>
     </html>

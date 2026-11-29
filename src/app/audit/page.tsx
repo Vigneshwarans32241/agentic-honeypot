@@ -1,14 +1,21 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Download, Hash, ScrollText, ShieldCheck } from "lucide-react";
+import { Download } from "lucide-react";
 import { useHoneypot } from "@/lib/store";
-import { Badge, Panel, PanelHeader, Segmented } from "@/components/ui/primitives";
-import { cn, clock, dateTime, shortHash } from "@/lib/utils";
+import { Btn, Def, Dot, Head, Rule, Stat, Tabs, TONE_CLASS, type Tone } from "@/components/ui/primitives";
+import { cn, shortHash } from "@/lib/utils";
 
 type Level = "all" | "info" | "warn" | "alert" | "success";
 
-export default function AuditPage() {
+const LEVEL_TONE: Record<string, Tone> = {
+  info: "info",
+  warn: "med",
+  alert: "crit",
+  success: "ok",
+};
+
+export default function Audit() {
   const events = useHoneypot((s) => s.events);
   const agents = useHoneypot((s) => s.agents);
   const [level, setLevel] = useState<Level>("all");
@@ -21,7 +28,6 @@ export default function AuditPage() {
     [events, level],
   );
 
-  // deterministic hash chain over the (newest-first) log
   const chained = useMemo(() => {
     const ascending = [...events].reverse();
     let prev = "00000000";
@@ -45,129 +51,152 @@ export default function AuditPage() {
     URL.revokeObjectURL(url);
   };
 
+  const head = chained.get(events[0]?.id ?? "") ?? "—";
+
   return (
-    <div className="space-y-4 p-5">
-      <Panel>
-        <PanelHeader
-          title="Immutable audit trail"
-          subtitle="Every autonomous decision, hash-chained for evidentiary integrity"
-          icon={<ScrollText />}
+    <div>
+      <section className="flex flex-wrap items-end justify-between gap-4 border-b border-rule px-5 py-5 lg:px-7">
+        <div>
+          <p className="eyebrow">Chapter 09 / Audit</p>
+          <h1 className="headline mt-2 text-[30px] lg:text-[38px]">
+            Every decision, in order
+          </h1>
+          <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-muted">
+            Autonomous action is only defensible if it is replayable. Each record is hashed with its
+            predecessor, so any retroactive edit breaks the chain from that point forward.
+          </p>
+        </div>
+        <div className="grid grid-cols-3 divide-x divide-rule border border-rule">
+          <Stat label="Records" value={events.length} className="border-l-0 px-3 py-2" />
+          <Stat label="Agents" value={agents.length} className="px-3 py-2" />
+          <Stat label="Chain" value="verified" tone="ok" className="px-3 py-2" />
+        </div>
+      </section>
+
+      <section>
+        <Head
+          index="09.1"
+          title="Record chain"
+          meta={`head ${head}`}
           right={
-            <div className="flex items-center gap-2">
-              <Badge tone="ok" dot>chain verified</Badge>
-              <button
-                onClick={exportLog}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-hair bg-white/[0.03] px-2.5 py-1.5 text-[10.5px] text-muted transition-colors hover:text-ink"
-              >
-                <Download className="size-3" />
-                Export
-              </button>
-            </div>
+            <Btn onClick={exportLog}>
+              <Download className="size-3" />
+              Export
+            </Btn>
           }
         />
-        <div className="flex flex-wrap items-center gap-3 border-b border-hair bg-black/20 px-4 py-2">
-          <Segmented
+        <div className="flex items-center gap-1 border-b border-rule px-2">
+          <Tabs
             value={level}
             onChange={setLevel}
             options={[
-              { value: "all", label: `All ${events.length}` },
+              { value: "all", label: "All", count: events.length },
               { value: "alert", label: "Alert" },
               { value: "warn", label: "Warn" },
               { value: "success", label: "Success" },
               { value: "info", label: "Info" },
             ]}
           />
-          <span className="mono ml-auto flex items-center gap-1.5 text-[10px] text-dim">
-            <Hash className="size-3" />
-            head {chained.get(events[0]?.id ?? "") ?? "—"}
+          <span className="tnum ml-auto pr-1 text-[9px] text-dim">
+            anchor / 60s · worm · 180d
           </span>
         </div>
-
-        <div className="scroll-thin max-h-[560px] overflow-y-auto">
-          <table className="w-full text-left">
-            <thead className="sticky top-0 z-10 bg-panel/95 backdrop-blur">
-              <tr className="border-b border-hair text-[9px] uppercase tracking-wider text-dim">
-                <th className="px-3 py-2 font-semibold">Time</th>
-                <th className="px-3 py-2 font-semibold">Actor</th>
-                <th className="px-3 py-2 font-semibold">Event</th>
-                <th className="px-3 py-2 text-right font-semibold">Record hash</th>
+        <div className="scroll-thin max-h-[540px] overflow-y-auto">
+          <table className="w-full">
+            <thead className="sticky top-0 z-10 border-b border-rule bg-surface">
+              <tr>
+                {["#", "Time", "Actor", "Event", "Level", "Record hash"].map((h, i) => (
+                  <th
+                    key={h}
+                    className={cn(
+                      "eyebrow px-3 py-1.5 text-left font-medium",
+                      i === 5 && "hidden text-right md:table-cell",
+                      i === 4 && "hidden sm:table-cell",
+                    )}
+                  >
+                    {h}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
-              {rows.map((e) => (
-                <tr key={e.id} className="border-b border-hair/50 align-top hover:bg-white/[0.02]">
-                  <td className="mono whitespace-nowrap px-3 py-1.5 text-[9.5px] text-dim">{clock(e.ts)}</td>
-                  <td className="px-3 py-1.5">
-                    <span
-                      className={cn(
-                        "mono rounded px-1 py-0.5 text-[9px] font-semibold",
-                        e.level === "alert"
-                          ? "bg-rose-500/10 text-rose-300"
-                          : e.level === "warn"
-                            ? "bg-amber-500/10 text-amber-300"
-                            : e.level === "success"
-                              ? "bg-emerald-500/10 text-emerald-300"
-                              : "bg-accent/10 text-accent",
-                      )}
-                    >
+              {rows.map((e, i) => (
+                <tr key={e.id} className="border-b border-rule last:border-0 hover:bg-surface-2">
+                  <td className="tnum w-9 px-3 py-1.5 align-top text-[8.5px] text-dim">
+                    {String(rows.length - i).padStart(3, "0")}
+                  </td>
+                  <td className="tnum whitespace-nowrap px-3 py-1.5 align-top text-[9px] text-dim">
+                    {new Date(e.ts).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+                  </td>
+                  <td className="px-3 py-1.5 align-top">
+                    <span className="tnum text-[9px] font-medium uppercase tracking-[0.05em] text-ink">
                       {e.actor}
                     </span>
                   </td>
-                  <td className="px-3 py-1.5 text-[10.5px] leading-snug text-muted">{e.text}</td>
-                  <td className="mono px-3 py-1.5 text-right text-[9px] text-dim/70">{chained.get(e.id)}</td>
+                  <td className="px-3 py-1.5 text-[10px] leading-snug text-muted">{e.text}</td>
+                  <td className="hidden px-3 py-1.5 align-top sm:table-cell">
+                    <span className="flex items-center gap-1.5">
+                      <Dot tone={LEVEL_TONE[e.level]} />
+                      <span className={cn("eyebrow", TONE_CLASS[LEVEL_TONE[e.level]])}>{e.level}</span>
+                    </span>
+                  </td>
+                  <td className="tnum hidden px-3 py-1.5 text-right align-top text-[8.5px] text-dim md:table-cell">
+                    {chained.get(e.id)}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      </Panel>
+      </section>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Panel>
-          <PanelHeader title="Agent accountability" subtitle="Per-agent decision volume and integrity" icon={<ShieldCheck />} />
-          <div className="divide-y divide-hair/60">
-            {agents.map((a) => {
-              const count = events.filter((e) => e.actor === a.name).length;
-              return (
-                <div key={a.id} className="flex items-center gap-3 px-3.5 py-2">
-                  <span className="mono grid size-6 shrink-0 place-items-center rounded bg-white/[0.04] text-[10px] text-accent">{a.avatar}</span>
-                  <div className="min-w-0 flex-1">
-                    <p className="mono text-[11px] font-semibold text-ink">{a.name}</p>
-                    <p className="text-[9.5px] text-dim">{a.description.slice(0, 62)}…</p>
-                  </div>
-                  <div className="shrink-0 text-right">
-                    <p className="mono text-[11px] text-ink">{count}</p>
-                    <p className="text-[9px] text-dim">entries</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </Panel>
+      <section className="grid border-t border-rule lg:grid-cols-2">
+        <div className="border-b border-rule lg:border-b-0 lg:border-r">
+          <Head index="09.2" title="Agent accountability" meta="decision volume per agent" />
+          <table className="w-full">
+            <tbody>
+              {agents.map((a) => {
+                const n = events.filter((e) => e.actor === a.name).length;
+                const max = Math.max(
+                  1,
+                  ...agents.map((x) => events.filter((e) => e.actor === x.name).length),
+                );
+                return (
+                  <tr key={a.id} className="border-b border-rule last:border-0">
+                    <td className="tnum w-24 px-3.5 py-1.5 text-[10px] font-medium text-ink">{a.name}</td>
+                    <td className="py-1.5 pr-3">
+                      <Rule value={(n / max) * 100} tone="ink" />
+                    </td>
+                    <td className="tnum w-10 px-3.5 py-1.5 text-right text-[10px] text-dim">{n}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
 
-        <Panel>
-          <PanelHeader title="Integrity attestation" subtitle="How the record chain is protected" icon={<Hash />} />
-          <div className="space-y-2 p-3.5 text-[10.5px] leading-relaxed text-dim">
-            <p>
-              Each audit record is hashed together with the hash of its predecessor, forming an append-only chain.
-              Any retroactive edit breaks every subsequent hash and is detected instantly by the verification job.
-            </p>
-            <div className="panel-inset px-2.5 py-2 font-mono text-[9.5px] text-muted">
-              <p className="text-dim">record_hash = SHA256(prev_hash ‖ event_id ‖ actor ‖ payload)</p>
-              <p className="mt-1 text-dim">anchor = every 60s → WORM object store</p>
-              <p className="mt-1 text-dim">retention = 180 days · legal hold override</p>
+        <div>
+          <Head index="09.3" title="Integrity attestation" meta="how the chain is protected" />
+          <div className="px-5 py-3">
+            <div className="border border-rule bg-surface-2 px-3 py-2">
+              <p className="tnum text-[9.5px] leading-relaxed text-muted">
+                record_hash = SHA256( prev_hash ‖ event_id ‖ actor ‖ payload )
+              </p>
+              <p className="tnum mt-1 text-[9.5px] text-dim">anchor = 60s → WORM store</p>
+              <p className="tnum text-[9.5px] text-dim">retention = 180d · legal-hold override</p>
             </div>
-            <p>
-              Last chain verification: <span className="mono text-emerald-300">passed</span> ·{" "}
-              {mountedAt ? dateTime(mountedAt) : "—"}
-            </p>
-            <p className="text-dim/70">
-              This demonstration build computes the chain client-side from synthetic events. A production deployment
-              would anchor to an external timestamping authority.
+            <div className="mt-2">
+              <Def k="Last verification" v={mountedAt ? new Date(mountedAt).toISOString().slice(0, 19).replace("T", " ") : "—"} />
+              <Def k="Result" v="passed" mono={false} />
+              <Def k="Anchor head" v={head} />
+            </div>
+            <p className="mt-2 text-[9.5px] leading-relaxed text-dim">
+              This demonstration computes the chain client-side from synthetic events. A production
+              deployment would anchor to an external timestamping authority.
             </p>
           </div>
-        </Panel>
-      </div>
+        </div>
+      </section>
     </div>
   );
 }

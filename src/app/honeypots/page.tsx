@@ -1,232 +1,255 @@
 "use client";
 
 import { useState } from "react";
-import {
-  ArrowUpRight,
-  Boxes,
-  Cpu,
-  Globe,
-  KeyRound,
-  Lock,
-  MessagesSquare,
-  Server,
-  ShieldCheck,
-  Terminal,
-  Wifi,
-} from "lucide-react";
 import { useHoneypot } from "@/lib/store";
 import {
-  Badge,
-  KV,
-  Meter,
-  Panel,
-  PanelHeader,
-  Radial,
-  Segmented,
+  Chips,
+  Columns,
+  Def,
+  Dot,
+  Figure,
+  Head,
+  Rule,
+  Stat,
+  Tabs,
+  Tag,
 } from "@/components/ui/primitives";
-import { cn, pct, timeAgo } from "@/lib/utils";
+import { cn, timeAgo } from "@/lib/utils";
 import type { HoneypotKind } from "@/lib/types";
 
-const KIND_ICON: Record<HoneypotKind, React.ElementType> = {
-  ssh: Terminal,
-  "web-admin": Globe,
-  "api-gateway": Cpu,
-  mail: MessagesSquare,
-  vpn: Lock,
+const KIND_LABEL: Record<HoneypotKind, string> = {
+  ssh: "SSH",
+  "web-admin": "Web admin",
+  "api-gateway": "API gateway",
+  mail: "SMTP relay",
+  vpn: "VPN",
 };
 
-const KIND_TONE: Record<HoneypotKind, string> = {
-  ssh: "text-emerald-300 border-emerald-500/30 bg-emerald-500/10",
-  "web-admin": "text-accent border-accent/30 bg-accent/10",
-  "api-gateway": "text-violet-300 border-violet-500/30 bg-violet-500/10",
-  mail: "text-amber-300 border-amber-500/30 bg-amber-500/10",
-  vpn: "text-sky-300 border-sky-500/30 bg-sky-500/10",
-};
-
-export default function HoneypotsPage() {
+export default function Fleet() {
   const services = useHoneypot((s) => s.services);
   const sessions = useHoneypot((s) => s.sessions);
   const scans = useHoneypot((s) => s.scans);
   const [filter, setFilter] = useState<"all" | "online">("all");
 
   const visible = filter === "all" ? services : services.filter((s) => s.status === "online");
+  const totals = {
+    sessions: services.reduce((a, s) => a + s.sessionsEngaged, 0),
+    creds: services.reduce((a, s) => a + s.credentialsCaptured, 0),
+    dec: Math.round(services.reduce((a, s) => a + s.deceptionScore, 0) / (services.length || 1)),
+    yield: Math.round(services.reduce((a, s) => a + s.yield, 0) / (services.length || 1)),
+  };
 
   return (
-    <div className="space-y-4 p-5">
-      <Panel>
-        <PanelHeader
-          title="Instrumented decoy fleet"
-          subtitle="Each surface is a fully role-played persona. Every interaction is captured, scored and attributed."
-          icon={<Boxes />}
-          right={
-            <Segmented
-              value={filter}
-              onChange={setFilter}
-              options={[
-                { value: "all", label: `All ${services.length}` },
-                { value: "online", label: `Online ${services.filter((s) => s.status === "online").length}` },
-              ]}
-            />
-          }
-        />
-        <div className="grid grid-cols-1 gap-3 p-3 lg:grid-cols-2 xl:grid-cols-3">
-          {visible.map((svc) => {
-            const Icon = KIND_ICON[svc.kind];
-            const related = sessions.filter((s) => s.honeypotId === svc.id);
-            const live = related.filter((s) => s.status === "live").length;
-            return (
-              <div key={svc.id} className="panel-inset panel-hover p-3.5">
-                <div className="flex items-start gap-2.5">
-                  <div className={cn("grid size-9 shrink-0 place-items-center rounded-lg border", KIND_TONE[svc.kind])}>
-                    <Icon className="size-[17px]" strokeWidth={1.8} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <p className="truncate text-[13px] font-semibold text-ink">{svc.name}</p>
-                      <span
-                        className={cn(
-                          "size-1.5 rounded-full",
-                          svc.status === "online" ? "bg-emerald-400" : svc.status === "degraded" ? "bg-amber-400" : "bg-rose-400",
-                        )}
-                      />
-                    </div>
-                    <p className="mono truncate text-[10px] text-dim">{svc.hostname}:{svc.port}</p>
-                  </div>
-                  <Radial
-                    value={svc.deceptionScore}
-                    size={44}
-                    thickness={3.5}
-                    tone={svc.deceptionScore > 90 ? "#34d399" : svc.deceptionScore > 80 ? "#22d3ee" : "#fbbf24"}
-                    sublabel="DEC"
-                  />
-                </div>
+    <div>
+      <section className="flex flex-wrap items-end justify-between gap-4 border-b border-rule px-5 py-5 lg:px-7">
+        <div>
+          <p className="eyebrow">Chapter 02 / Decoy fleet</p>
+          <h1 className="headline mt-2 text-[30px] lg:text-[38px]">
+            Five surfaces<span className="text-accent">,</span> five personas
+          </h1>
+          <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-muted">
+            Each decoy is a fully role-played identity with its own objective. Fidelity is the
+            measure of how convincingly it holds cover; yield is how much intelligence it extracts.
+          </p>
+        </div>
+        <div className="flex items-stretch border border-rule">
+          <Tabs
+            value={filter}
+            onChange={setFilter}
+            className="px-1"
+            options={[
+              { value: "all", label: "All", count: services.length },
+              { value: "online", label: "Online", count: services.filter((s) => s.status === "online").length },
+            ]}
+          />
+        </div>
+      </section>
 
-                <div className="mt-2.5 rounded-md border border-hair bg-black/40 px-2 py-1.5">
-                  <p className="label mb-0.5 text-[8px]">Service banner served</p>
-                  <p className="mono truncate text-[10px] text-muted">{svc.banner}</p>
-                </div>
+      <section className="grid grid-cols-2 border-b border-rule lg:grid-cols-4">
+        <Stat label="Sessions engaged" value={totals.sessions.toLocaleString()} note="lifetime" />
+        <Stat label="Credentials captured" value={totals.creds} note="decoy only, never live" />
+        <Stat label="Mean fidelity" value={totals.dec} unit="%" note="persona realism" />
+        <Stat label="Mean yield" value={totals.yield} unit="%" note="intel extracted / session" />
+      </section>
 
-                <div className="mt-2">
-                  <p className="label text-[8px]">Active persona</p>
-                  <p className="mt-0.5 text-[11px] leading-snug text-ink">{svc.persona}</p>
-                  <p className="mt-0.5 text-[10px] leading-snug text-dim">{svc.personaObjective}</p>
+      <section className="grid border-b border-rule md:grid-cols-2 xl:grid-cols-3">
+        {visible.map((svc, i) => {
+          const related = sessions.filter((s) => s.honeypotId === svc.id);
+          const live = related.filter((s) => s.status === "live").length;
+          return (
+            <article
+              key={svc.id}
+              className={cn(
+                "border-b border-rule p-4 md:border-r xl:border-r",
+                i % 2 === 1 && "md:border-r-0 xl:border-r",
+                (i + 1) % 3 === 0 && "xl:border-r-0",
+              )}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <Dot tone={svc.status === "online" ? "ok" : svc.status === "degraded" ? "med" : "crit"} />
+                    <h2 className="truncate text-[13px] font-medium text-ink">{svc.name}</h2>
+                  </div>
+                  <p className="tnum mt-0.5 truncate text-[9.5px] text-dim">
+                    {svc.hostname}:{svc.port}
+                  </p>
                 </div>
+                <span className="eyebrow shrink-0">{KIND_LABEL[svc.kind]}</span>
+              </div>
 
-                <div className="mt-2.5 grid grid-cols-3 gap-2 border-t border-hair pt-2.5 text-center">
-                  <div>
-                    <p className="mono text-[13px] font-semibold text-ink">{svc.sessionsEngaged}</p>
-                    <p className="label text-[8px]">Sessions</p>
-                  </div>
-                  <div>
-                    <p className="mono text-[13px] font-semibold text-rose-300">{svc.credentialsCaptured}</p>
-                    <p className="label text-[8px]">Creds</p>
-                  </div>
-                  <div>
-                    <p className="mono text-[13px] font-semibold text-accent">{live}</p>
-                    <p className="label text-[8px]">Live</p>
-                  </div>
+              <div className="mt-3 border border-rule bg-surface-2 px-2 py-1.5">
+                <p className="eyebrow text-[8px]">Banner served</p>
+                <p className="tnum mt-0.5 truncate text-[9.5px] text-muted">{svc.banner}</p>
+              </div>
+
+              <div className="mt-3">
+                <p className="eyebrow">Active persona</p>
+                <p className="mt-1 text-[11px] leading-snug text-ink">{svc.persona}</p>
+                <p className="mt-1 text-[10px] leading-relaxed text-dim">{svc.personaObjective}</p>
+              </div>
+
+              <div className="mt-3 space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <span className="eyebrow w-[46px] shrink-0 text-[8px]">Fidelity</span>
+                  <Rule value={svc.deceptionScore} tone="ink" />
+                  <span className="tnum w-6 text-right text-[9.5px] text-ink">{Math.round(svc.deceptionScore)}</span>
                 </div>
-
-                <div className="mt-2.5 space-y-1.5">
-                  <div className="flex items-center gap-2">
-                    <span className="label w-[52px] text-[8px]">Yield</span>
-                    <Meter value={svc.yield} tone="ok" height="h-1" />
-                    <span className="mono w-7 text-right text-[9px] text-dim">{pct(svc.yield)}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="label w-[52px] text-[8px]">Coverage</span>
-                    <Meter value={(svc.instrumentedFor.length / 5) * 100} tone="violet" height="h-1" />
-                    <span className="mono w-7 text-right text-[9px] text-dim">{svc.instrumentedFor.length}</span>
-                  </div>
-                </div>
-
-                <div className="mt-2 flex flex-wrap gap-1">
-                  {svc.instrumentedFor.map((t) => (
-                    <span key={t} className="mono rounded bg-white/[0.04] px-1 py-0.5 text-[9px] text-muted">{t}</span>
-                  ))}
+                <div className="flex items-center gap-2">
+                  <span className="eyebrow w-[46px] shrink-0 text-[8px]">Yield</span>
+                  <Rule value={svc.yield} tone="accent" />
+                  <span className="tnum w-6 text-right text-[9.5px] text-ink">{Math.round(svc.yield)}</span>
                 </div>
               </div>
-            );
-          })}
-        </div>
-      </Panel>
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.4fr_1fr]">
-        <Panel>
-          <PanelHeader
-            title="Inbound probe log"
-            subtitle="Every connection against the decoy fleet — engaged, rejected or accepted"
-            icon={<Wifi />}
-            right={<Badge tone="accent" dot>{scans.length} events</Badge>}
-          />
-          <div className="scroll-thin max-h-[380px] overflow-y-auto">
+              <div className="mt-3 flex items-end justify-between border-t border-rule pt-2">
+                <div className="space-y-0.5">
+                  <p className="tnum text-[11px] text-ink">
+                    {svc.sessionsEngaged} <span className="text-[9px] text-dim">sessions</span>
+                  </p>
+                  <p className="tnum text-[11px] text-ink">
+                    {svc.credentialsCaptured} <span className="text-[9px] text-dim">creds</span>
+                  </p>
+                </div>
+                <span className="flex items-center gap-1.5">
+                  <Dot tone={live ? "crit" : "dim"} pulse={live > 0} />
+                  <span className="eyebrow">{live ? `${live} live` : "idle"}</span>
+                </span>
+              </div>
+
+              <Chips values={svc.instrumentedFor} className="mt-2" />
+            </article>
+          );
+        })}
+      </section>
+
+      <section className="grid border-b border-rule xl:grid-cols-[1.5fr_1fr]">
+        <div className="border-b border-rule xl:border-b-0 xl:border-r">
+          <Head index="02.1" title="Inbound probe log" meta="every connection against the fleet" right={<span className="tnum text-[9.5px] text-dim">{scans.length} events</span>} />
+          <div className="scroll-thin max-h-[400px] overflow-y-auto">
             <table className="w-full text-left">
-              <thead className="sticky top-0 z-10 bg-panel/95 backdrop-blur">
-                <tr className="border-b border-hair text-[9.5px] uppercase tracking-wider text-dim">
-                  <th className="px-3 py-2 font-semibold">Source</th>
-                  <th className="px-3 py-2 font-semibold">ASN</th>
-                  <th className="px-3 py-2 font-semibold">Target</th>
-                  <th className="px-3 py-2 font-semibold">Result</th>
-                  <th className="px-3 py-2 text-right font-semibold">When</th>
+              <thead className="sticky top-0 z-10 border-b border-rule bg-surface">
+                <tr>
+                  {["Source", "ASN", "Target", "Result", "Note", "When"].map((h, i) => (
+                    <th
+                      key={h}
+                      className={cn(
+                        "eyebrow px-3 py-1.5 font-medium",
+                        i === 5 && "text-right",
+                        i === 4 && "hidden md:table-cell",
+                      )}
+                    >
+                      {h}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
                 {scans.map((s) => {
                   const svc = services.find((x) => x.id === s.honeypotId);
                   return (
-                    <tr key={s.id} className="border-b border-hair/50 text-[11px] hover:bg-white/[0.02]">
+                    <tr key={s.id} className="border-b border-rule last:border-0 hover:bg-surface-2">
                       <td className="px-3 py-1.5">
-                        <span className="mono text-ink">{s.source.ip}</span>
-                        <p className="text-[9.5px] text-dim">{s.source.geo.city}, {s.source.geo.countryCode}</p>
+                        <span className="tnum text-[10.5px] text-ink">{s.source.ip}</span>
+                        <p className="text-[9px] text-dim">
+                          {s.source.geo.city}, {s.source.geo.countryCode}
+                        </p>
                       </td>
-                      <td className="mono px-3 py-1.5 text-[10px] text-muted">{s.source.asn}</td>
-                      <td className="px-3 py-1.5 text-[10.5px] text-muted">{svc?.name}<span className="mono text-dim">:{s.port}</span></td>
+                      <td className="tnum px-3 py-1.5 text-[9.5px] text-muted">{s.source.asn}</td>
+                      <td className="px-3 py-1.5 text-[10px] text-muted">
+                        {svc?.name}
+                        <span className="tnum text-dim">:{s.port}</span>
+                      </td>
                       <td className="px-3 py-1.5">
-                        <Badge tone={s.result === "engaged" ? "accent" : s.result === "rejected" ? "dim" : "warn"}>
+                        <Tag tone={s.result === "engaged" ? "accent" : s.result === "rejected" ? "dim" : "med"}>
                           {s.result}
-                        </Badge>
+                        </Tag>
                       </td>
-                      <td className="mono px-3 py-1.5 text-right text-[9.5px] text-dim">{timeAgo(s.ts)}</td>
+                      <td className="hidden px-3 py-1.5 text-[9.5px] text-dim md:table-cell">{s.note}</td>
+                      <td className="tnum px-3 py-1.5 text-right text-[9px] text-dim">{timeAgo(s.ts)}</td>
                     </tr>
                   );
                 })}
               </tbody>
             </table>
           </div>
-        </Panel>
+        </div>
 
-        <Panel>
-          <PanelHeader
-            title="Deception guarantees"
-            subtitle="Hard safety properties enforced by GUARDIAN"
-            icon={<ShieldCheck />}
-          />
-          <div className="space-y-1 p-3.5">
-            {[
-              ["No real exploit", "The agent never confirms a genuine vulnerability or executes attacker payloads."],
-              ["No capability uplift", "Personas refuse requests for working exploit code or credentials to live systems."],
-              ["Scope enforcement", "Allowlisted researchers, crawlers and uptime monitors are never deceived."],
-              ["PII minimisation", "Exports are redacted; only adversary artefacts are retained."],
-              ["Legal chain of custody", "Every transcript is hash-chained and timestamped for referral."],
-            ].map(([title, body], i) => (
-              <div key={title} className="flex gap-2.5 border-b border-hair/60 py-2 last:border-0">
-                <span className="mono mt-0.5 grid size-4 shrink-0 place-items-center rounded bg-emerald-500/10 text-[9px] text-emerald-300">
-                  {i + 1}
-                </span>
-                <div>
-                  <p className="text-[11.5px] font-medium text-ink">{title}</p>
-                  <p className="mt-0.5 text-[10.5px] leading-relaxed text-dim">{body}</p>
-                </div>
+        <div>
+          <Head index="02.2" title="Deception guarantees" meta="enforced by guardian" />
+          <div className="px-4 py-3">
+            <ol className="space-y-2.5">
+              {[
+                ["No real exploit", "The agent never confirms a genuine vulnerability or executes attacker payloads."],
+                ["No capability uplift", "Personas refuse working exploit code or credentials to live systems."],
+                ["Scope enforcement", "Allowlisted researchers, crawlers and uptime monitors are never deceived."],
+                ["PII minimisation", "Exports are redacted; only adversary artefacts are retained."],
+                ["Chain of custody", "Every transcript is hash-chained and timestamped for referral."],
+              ].map(([title, body], i) => (
+                <li key={title} className="grid grid-cols-[20px_1fr] gap-2">
+                  <span className="tnum border-t border-ink pt-0.5 text-[9px] text-dim">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <div>
+                    <p className="text-[11px] font-medium text-ink">{title}</p>
+                    <p className="mt-0.5 text-[10px] leading-relaxed text-dim">{body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="border-t border-rule px-4 py-2.5">
+            <Def k="Sensor sites" v="Chennai / Bengaluru / Singapore / Frankfurt / Ashburn" mono={false} />
+            <Def k="Transport" v="TLS 1.3, mTLS telemetry" />
+            <Def k="Retention" v="180 days, WORM" mono={false} />
+            <Def k="Coverage" v={`${services.reduce((a, s) => a + s.instrumentedFor.length, 0)} techniques`} />
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <Head index="02.3" title="Probe outcome mix" meta="rolling 72h" />
+        <div className="grid grid-cols-3 divide-x divide-rule">
+          {(["engaged", "rejected", "accepted"] as const).map((k) => {
+            const n = scans.filter((s) => s.result === k).length;
+            return (
+              <div key={k} className="px-4 py-3">
+                <p className="eyebrow">{k}</p>
+                <p className="display mt-1.5 text-[26px]">
+                  {n}
+                  <span className="ml-1 text-[10px] font-normal tracking-normal text-dim">
+                    {Math.round((n / Math.max(1, scans.length)) * 100)}%
+                  </span>
+                </p>
+                <Columns
+                  data={Array.from({ length: 16 }, (_, i) => 2 + Math.round(Math.sin(i / 2 + n) * 3 + i / 3))}
+                  className="mt-2 h-8"
+                />
               </div>
-            ))}
-          </div>
-          <div className="border-t border-hair px-3.5 py-2.5">
-            <KV k="Sensor locations" v="Chennai · Bengaluru · Singapore · Frankfurt · Ashburn" />
-            <KV k="Transport" v="TLS 1.3, mTLS telemetry" mono />
-            <KV k="Retention" v="180 days, WORM storage" />
-          </div>
-        </Panel>
-      </div>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 }

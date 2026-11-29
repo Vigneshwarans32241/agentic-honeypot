@@ -1,196 +1,296 @@
 @import "tailwindcss";
 
-@theme {
-  --color-void: #05070c;
-  --color-abyss: #080b12;
-  --color-panel: #0b1018;
-  --color-steel: #0e141d;
-  --color-hair: #1a2331;
-  --color-edge: #263447;
-  --color-ink: #e8eef7;
-  --color-muted: #8595ab;
-  --color-dim: #5a6b80;
-  --color-accent: #22d3ee;
-  --color-accent-2: #34d399;
-  --color-danger: #fb7185;
-  --color-warn: #fbbf24;
-  --color-violet: #a78bfa;
+/* ==================================================================
+   HONEYNET/OPS — Swiss editorial system
+   Paper-and-ink. Hairline rules carry the structure, type carries the
+   voice, exactly one accent. Severity is encoded as ink density so it
+   survives monochrome and low-vision contexts.
+   ================================================================== */
 
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+:root {
+  /* surfaces ---------------------------------------------------- */
+  --paper: #fbfbf9;
+  --surface: #ffffff;
+  --surface-2: #f4f4f0;
+  --surface-3: #ecece6;
+
+  /* ink --------------------------------------------------------- */
+  --ink: #14140f;
+  --muted: #55554e;
+  --dim: #86867c;
+
+  /* rules ------------------------------------------------------- */
+  --rule: #e3e3db;
+  --rule-strong: #c9c9bf;
+
+  /* one accent, used deliberately ------------------------------- */
+  --accent: #ff4f00;
+  --accent-ink: #ffffff;
+
+  /* severity, as restrained oxide pigments ---------------------- */
+  --sev-crit: #a3271c;
+  --sev-high: #a85b1f;
+  --sev-med: #8a6a1d;
+  --sev-low: #4f6357;
+  --sev-ok: #3d6952;
+  --sev-info: #4a5c6b;
+
+  /* numeric ladder */
+  --font-sans: var(--font-geist-sans), "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+
+  --radius: 2px;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --paper: #0d0d0c;
+  --surface: #131312;
+  --surface-2: #191918;
+  --surface-3: #202020;
+
+  --ink: #ecece5;
+  --muted: #a3a39a;
+  --dim: #74746c;
+
+  --rule: #262623;
+  --rule-strong: #3a3a35;
+
+  --accent: #ff5a1f;
+
+  --sev-crit: #e8654f;
+  --sev-high: #d9924e;
+  --sev-med: #cbb05a;
+  --sev-low: #8ea79a;
+  --sev-ok: #7eb394;
+  --sev-info: #8ba0b3;
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-dim: var(--dim);
+
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+
+  --color-crit: var(--sev-crit);
+  --color-high: var(--sev-high);
+  --color-med: var(--sev-med);
+  --color-low: var(--sev-low);
+  --color-ok: var(--sev-ok);
+  --color-info: var(--sev-info);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
 }
 
 @layer base {
-  * {
-    border-color: var(--color-hair);
-  }
   html {
-    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
   }
   body {
-    background-color: var(--color-void);
-    color: var(--color-ink);
+    background: var(--paper);
+    color: var(--ink);
     font-family: var(--font-sans);
+    font-feature-settings: "ss01" 1;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
+  * {
+    border-color: var(--rule);
+  }
   ::selection {
-    background: color-mix(in oklab, var(--color-accent) 35%, transparent);
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  /* numerals are typographically prominent everywhere */
+  .mono,
+  table,
+  input[type="text"] {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
   }
 }
 
-/* ambient page backdrop ------------------------------------------------ */
-.app-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(900px 520px at 8% -8%, rgba(34, 211, 238, 0.09), transparent 60%),
-    radial-gradient(760px 520px at 96% 4%, rgba(167, 139, 250, 0.07), transparent 58%),
-    radial-gradient(1100px 700px at 50% 118%, rgba(52, 211, 153, 0.05), transparent 62%);
-}
-.app-grid {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 40%, transparent 100%);
-}
+/* ------------------------------------------------------------------
+   Typographic primitives
+   ------------------------------------------------------------------ */
 
-/* panels --------------------------------------------------------------- */
-.panel {
-  position: relative;
-  border-radius: 14px;
-  border: 1px solid var(--color-hair);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.022), rgba(255, 255, 255, 0)) ,
-    var(--color-panel);
-  overflow: hidden;
-}
-.panel-inset {
-  border-radius: 10px;
-  border: 1px solid var(--color-hair);
-  background: rgba(5, 7, 12, 0.6);
-}
-.panel-hover {
-  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
-}
-.panel-hover:hover {
-  border-color: var(--color-edge);
-  background: var(--color-steel);
-}
-
-.hair {
-  border-color: var(--color-hair);
-}
-
-.mono {
+.eyebrow {
   font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dim);
+  font-weight: 500;
+}
+
+.ink {
+  color: var(--ink);
+}
+
+.fig {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 0.9;
+}
+
+.headline {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+}
+
+.display {
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 0.86;
   font-variant-numeric: tabular-nums;
 }
 
-.label {
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-dim);
-  font-weight: 600;
+/* ------------------------------------------------------------------
+   Surfaces — rules, not boxes
+   ------------------------------------------------------------------ */
+
+.sect {
+  border-top: 1px solid var(--rule);
+  background: transparent;
 }
 
+.sect-solid {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+}
+
+.well {
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+}
+
+.paper-edge {
+  box-shadow: 0 0 0 1px var(--rule);
+}
+
+/* a rule that carries data: thin, dense, precise */
+.data-rule {
+  height: 3px;
+  background: var(--rule);
+  position: relative;
+  overflow: hidden;
+}
+.data-rule > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--ink);
+}
+
+.rule-accent {
+  background: var(--accent);
+}
+
+/* ------------------------------------------------------------------
+   Interaction
+   ------------------------------------------------------------------ */
+
+.row-hover {
+  transition: background-color 90ms linear;
+}
+.row-hover:hover {
+  background: var(--surface-2);
+}
+
+.idx-link {
+  transition: color 90ms linear, background-color 90ms linear;
+}
+
+/* live signal: one pulsing ink dot, calm */
+@keyframes ink-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+.live-dot {
+  animation: ink-pulse 2.4s steps(2, end) infinite;
+}
+
+@keyframes tick-in {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.tick-in {
+  animation: tick-in 120ms linear both;
+}
+
+/* marquee band for the masthead wire */
+@keyframes wire {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.wire {
+  animation: wire 64s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wire,
+  .live-dot,
+  .tick-in {
+    animation: none !important;
+  }
+}
+
+/* scrollbars kept out of the composition */
 .scroll-thin {
   scrollbar-width: thin;
-  scrollbar-color: #253246 transparent;
+  scrollbar-color: var(--rule-strong) transparent;
 }
 .scroll-thin::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 .scroll-thin::-webkit-scrollbar-thumb {
-  background: #253246;
-  border-radius: 99px;
+  background: var(--rule-strong);
 }
 .scroll-thin::-webkit-scrollbar-track {
   background: transparent;
 }
 
-/* scanline / pulse ----------------------------------------------------- */
-@keyframes pulse-ring {
-  0% { transform: scale(0.7); opacity: 0.75; }
-  70% { transform: scale(2.4); opacity: 0; }
-  100% { transform: scale(2.4); opacity: 0; }
-}
-.pulse-ring::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 999px;
-  border: 1px solid currentColor;
-  animation: pulse-ring 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
-}
-
-@keyframes sweep {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(320%); }
-}
-.sweep::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 30%;
-  background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.22), transparent);
-  animation: sweep 2.6s linear infinite;
-}
-
-@keyframes fade-up {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.fade-up { animation: fade-up 260ms ease both; }
-
-@keyframes blink {
-  0%, 49% { opacity: 1; }
-  50%, 100% { opacity: 0; }
-}
-.caret::after {
-  content: "▍";
-  animation: blink 1.1s steps(1) infinite;
-  color: var(--color-accent);
-}
-
-@keyframes ticker {
-  from { transform: translateY(0); }
-  to { transform: translateY(-50%); }
-}
-
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-.marquee { animation: marquee 42s linear infinite; }
-
-/* map ------------------------------------------------------------------ */
-.map-dot {
-  animation: pulse-ring 3s ease-out infinite;
-}
-
-/* chat ----------------------------------------------------------------- */
-.bubble-attacker {
-  background: linear-gradient(180deg, rgba(251, 113, 133, 0.10), rgba(251, 113, 133, 0.05));
-  border: 1px solid rgba(251, 113, 133, 0.26);
-}
-.bubble-honeypot {
-  background: linear-gradient(180deg, rgba(34, 211, 238, 0.09), rgba(34, 211, 238, 0.04));
-  border: 1px solid rgba(34, 211, 238, 0.24);
-}
-
-/* focus ---------------------------------------------------------------- */
+/* focus: ink underline, no halo */
 :focus-visible {
-  outline: 2px solid color-mix(in oklab, var(--color-accent) 70%, transparent);
-  outline-offset: 2px;
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* mono numerals in tables */
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+}
+
+/* halftone block used sparingly as a data texture */
+.hatch {
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--rule) 0 1px,
+    transparent 1px 4px
+  );
+}
+
+/* select reset */
+select,
+input,
+textarea,
+button {
+  font: inherit;
+  color: inherit;
 }

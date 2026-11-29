@@ -1,169 +1,195 @@
 "use client";
 
 import { useMemo } from "react";
-import { Globe2, Radar, Server, ShieldAlert, Tag, Wallet, Zap } from "lucide-react";
 import { useHoneypot } from "@/lib/store";
-import { Badge, Panel, PanelHeader, Sparkline } from "@/components/ui/primitives";
+import { Columns, Def, Dot, Head, Rule, Stat, Tag, TONE_CLASS } from "@/components/ui/primitives";
 import { WorldMap } from "@/components/WorldMap";
 import { ARCHETYPE_LABEL } from "@/data/attacks";
-import { cn, severityColor, timeAgo } from "@/lib/utils";
+import { cn, timeAgo } from "@/lib/utils";
+import { SEV_TONE } from "@/components/Cards";
 
-export default function IntelPage() {
-  const feed = useHoneypot((s) => s.feed);
-  const world = useHoneypot((s) => s.world);
-  const suspects = useHoneypot((s) => s.suspects);
+export default function Intel() {
   const sessions = useHoneypot((s) => s.sessions);
+  const suspects = useHoneypot((s) => s.suspects);
+  const world = useHoneypot((s) => s.world);
+  const feed = useHoneypot((s) => s.feed);
 
   const infra = useMemo(() => {
-    const map = new Map<string, { asn: string; org: string; hits: number; hosting: boolean; cities: Set<string> }>();
+    const map = new Map<string, { asn: string; org: string; hits: number; hosting: boolean; city: string }>();
     for (const s of sessions) {
-      const key = s.network.asn;
-      const cur = map.get(key);
-      if (cur) {
-        cur.hits += 1;
-        cur.cities.add(s.network.geo.city);
-      } else {
-        map.set(key, {
+      const cur = map.get(s.network.asn);
+      if (cur) cur.hits++;
+      else
+        map.set(s.network.asn, {
           asn: s.network.asn,
           org: s.network.asnOrg,
           hits: 1,
           hosting: s.network.hosting,
-          cities: new Set([s.network.geo.city]),
+          city: s.network.geo.city,
         });
-      }
     }
-    return [...map.values()].sort((a, b) => b.hits - a.hits).slice(0, 10);
+    return [...map.values()].sort((a, b) => b.hits - a.hits).slice(0, 9);
+  }, [sessions]);
+
+  const mitre = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const s of sessions) for (const t of s.fingerprint.ttps) m.set(t, (m.get(t) ?? 0) + 1);
+    return [...m.entries()].sort((a, b) => b[1] - a[1]);
   }, [sessions]);
 
   const wallets = useMemo(
     () =>
       suspects
-        .flatMap((p) => p.fingerprint.wallets.map((w) => ({ wallet: w, profile: p, value: p.walletValueUsd ?? 0 })))
-        .slice(0, 8),
+        .flatMap((p) => p.fingerprint.wallets.map((w) => ({ w, p, v: p.walletValueUsd ?? 0 })))
+        .slice(0, 5),
     [suspects],
   );
 
-  const mitre = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const s of sessions) for (const t of s.fingerprint.ttps) map.set(t, (map.get(t) ?? 0) + 1);
-    return [...map.entries()].sort((a, b) => b[1] - a[1]);
-  }, [sessions]);
+  const archetypes = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const p of suspects) m.set(p.archetype, (m.get(p.archetype) ?? 0) + 1);
+    return [...m.entries()].sort((a, b) => b[1] - a[1]);
+  }, [suspects]);
 
   return (
-    <div className="space-y-4 p-5">
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.6fr_1fr]">
-        <Panel>
-          <PanelHeader
-            title="Threat geography"
-            subtitle="Egress density across the decoy fleet"
-            icon={<Globe2 />}
-            right={<Badge tone="danger" dot>{world.length} countries</Badge>}
-          />
-          <WorldMap threats={world} className="px-2 pb-1" />
-        </Panel>
+    <div>
+      <section className="flex flex-wrap items-end justify-between gap-4 border-b border-rule px-5 py-5 lg:px-7">
+        <div>
+          <p className="eyebrow">Chapter 08 / Threat intelligence</p>
+          <h1 className="headline mt-2 text-[30px] lg:text-[38px]">
+            Infrastructure is the tell
+          </h1>
+          <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-muted">
+            Adversaries rotate personas faster than they rotate hosting. Correlation leans on ASN
+            ownership, abuse history, wallet reuse and technique overlap.
+          </p>
+        </div>
+        <div className="grid grid-cols-3 divide-x divide-rule border border-rule">
+          <Stat label="Countries" value={world.length} className="border-l-0 px-3 py-2" />
+          <Stat label="ASNs" value={infra.length} className="px-3 py-2" />
+          <Stat label="Techniques" value={mitre.length} className="px-3 py-2" />
+        </div>
+      </section>
 
-        <Panel>
-          <PanelHeader title="Enrichment feed" subtitle="Autonomous intel agent output" icon={<Radar />} right={<Badge tone="accent" dot>live</Badge>} />
-          <div className="scroll-thin max-h-[420px] divide-y divide-hair/60 overflow-y-auto">
+      <section className="grid border-b border-rule xl:grid-cols-[1.6fr_1fr]">
+        <div className="border-b border-rule xl:border-b-0 xl:border-r">
+          <Head index="08.1" title="Egress atlas" meta="density by city" />
+          <div className="px-4 pb-3 pt-2">
+            <WorldMap threats={world} limit={40} />
+          </div>
+          <div className="grid grid-cols-3 border-t border-rule">
+            {world.slice(0, 3).map((w, i) => (
+              <div key={w.id} className={cn("px-3.5 py-2", i > 0 && "border-l border-rule")}>
+                <p className="truncate text-[11px] text-ink">{w.city}</p>
+                <p className="text-[9px] text-dim">{w.country}</p>
+                <p className="tnum mt-1 text-[10px] text-ink">{w.sessions} sess.</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <Head index="08.2" title="Enrichment wire" meta="sentry output" right={<span className="flex items-center gap-1.5"><Dot tone="accent" pulse /><span className="eyebrow">live</span></span>} />
+          <div className="scroll-thin max-h-[420px] overflow-y-auto">
             {feed.map((f) => (
-              <div key={f.id} className="px-3.5 py-2.5">
-                <div className="flex items-center gap-1.5">
-                  <span className={cn("rounded border px-1 py-0.5 text-[8.5px] font-semibold uppercase", severityColor(f.severity))}>{f.severity}</span>
-                  <span className="mono text-[9px] text-dim">{f.source}</span>
-                  <span className="mono ml-auto text-[9px] text-dim/70">{timeAgo(f.ts)}</span>
+              <div key={f.id} className="border-b border-rule px-3.5 py-2 last:border-0">
+                <div className="flex items-center gap-2">
+                  <span className={cn("eyebrow", TONE_CLASS[SEV_TONE[f.severity]])}>{f.severity}</span>
+                  <span className="tnum truncate text-[9px] text-dim">{f.source}</span>
+                  <span className="tnum ml-auto shrink-0 text-[8.5px] text-dim/80">{timeAgo(f.ts)}</span>
                 </div>
-                <p className="mt-1 text-[11.5px] font-medium leading-snug text-ink">{f.headline}</p>
-                <p className="mt-0.5 text-[10px] leading-snug text-dim">{f.detail}</p>
-                <div className="mt-1 flex flex-wrap gap-1">
-                  {f.tags.map((t) => (
-                    <span key={t} className="flex items-center gap-0.5 rounded bg-white/[0.04] px-1 py-0.5 text-[8.5px] text-muted">
-                      <Tag className="size-2" />{t}
+                <p className="mt-0.5 text-[11px] leading-snug text-ink">{f.headline}</p>
+                <p className="mt-0.5 text-[9.5px] leading-snug text-dim">{f.detail}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="grid border-b border-rule lg:grid-cols-3">
+        <div className="border-b border-rule lg:border-b-0 lg:border-r">
+          <Head index="08.3" title="Hostile infrastructure" meta="ASN by engagement count" />
+          <table className="w-full">
+            <tbody>
+              {infra.map((i) => (
+                <tr key={i.asn} className="border-b border-rule last:border-0">
+                  <td className="tnum w-8 px-3.5 py-1.5 align-top text-[9.5px] text-ink">{i.hits}</td>
+                  <td className="py-1.5">
+                    <p className="truncate text-[10.5px] text-ink">{i.org}</p>
+                    <p className="tnum truncate text-[9px] text-dim">{i.asn} · {i.city}</p>
+                  </td>
+                  <td className="w-20 px-3.5 py-1.5 text-right align-top">
+                    <span className={cn("eyebrow", i.hosting ? "text-med" : "text-dim")}>
+                      {i.hosting ? "hosting" : "resi."}
                     </span>
-                  ))}
-                </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="border-b border-rule lg:border-b-0 lg:border-r">
+          <Head index="08.4" title="MITRE coverage" meta="observed technique frequency" />
+          <div className="px-3.5 py-2">
+            {mitre.slice(0, 13).map(([t, n]) => (
+              <div key={t} className="mb-1 flex items-center gap-2">
+                <span className="tnum w-[54px] shrink-0 text-[9px] text-accent">{t}</span>
+                <Rule value={(n / (mitre[0]?.[1] ?? 1)) * 100} tone="ink" />
+                <span className="tnum w-4 text-right text-[9px] text-dim">{n}</span>
               </div>
             ))}
           </div>
-        </Panel>
-      </div>
+        </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <Panel>
-          <PanelHeader title="Hostile infrastructure" subtitle="ASNs by engagement count" icon={<Server />} />
-          <div className="divide-y divide-hair/60">
-            {infra.map((i) => (
-              <div key={i.asn} className="flex items-center gap-2 px-3.5 py-2">
-                <span className="mono grid size-6 shrink-0 place-items-center rounded bg-rose-500/10 text-[8.5px] text-rose-300">{i.hits}</span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[11px] font-medium text-ink">{i.org}</p>
-                  <p className="mono truncate text-[9px] text-dim">{i.asn} · {[...i.cities].slice(0, 2).join(", ")}</p>
-                </div>
-                {i.hosting ? <Badge tone="warn" className="text-[8px]">hosting</Badge> : <Badge tone="dim" className="text-[8px]">residential</Badge>}
-              </div>
-            ))}
-          </div>
-        </Panel>
-
-        <Panel>
-          <PanelHeader title="MITRE ATT&CK coverage" subtitle="Observed technique frequency" icon={<ShieldAlert />} />
-          <div className="scroll-thin max-h-[330px] overflow-y-auto p-3">
-            <div className="space-y-1.5">
-              {mitre.slice(0, 14).map(([t, n]) => {
-                const max = mitre[0]?.[1] ?? 1;
-                return (
-                  <div key={t} className="flex items-center gap-2">
-                    <span className="mono w-16 shrink-0 text-[9.5px] text-violet-300">{t}</span>
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.06]">
-                      <div className="h-full rounded-full bg-gradient-to-r from-violet-500/50 to-violet-400" style={{ width: `${(n / max) * 100}%` }} />
-                    </div>
-                    <span className="mono w-4 shrink-0 text-right text-[9px] text-dim">{n}</span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </Panel>
-
-        <Panel>
-          <PanelHeader title="Crypto-crime watchlist" subtitle="Wallet pivots and linked dossiers" icon={<Wallet />} />
+        <div>
+          <Head index="08.5" title="Crypto-crime watchlist" meta="wallet pivots" />
           {wallets.length ? (
-            <div className="divide-y divide-hair/60">
+            <div className="divide-y divide-rule">
               {wallets.map((w, i) => (
-                <div key={`${w.wallet}-${i}`} className="px-3.5 py-2">
-                  <p className="mono truncate text-[9.5px] text-accent">{w.wallet}</p>
+                <div key={`${w.w}-${i}`} className="px-3.5 py-2">
+                  <p className="tnum truncate text-[9px] text-accent">{w.w}</p>
                   <div className="mt-0.5 flex items-center justify-between">
-                    <span className="text-[10px] text-muted">{w.profile.callsign}</span>
-                    <span className="mono text-[9.5px] text-dim">{w.value ? `$${w.value.toLocaleString()}` : "—"}</span>
+                    <span className="text-[10px] text-muted">{w.p.callsign}</span>
+                    <span className="tnum text-[9.5px] text-ink">{w.v ? `$${w.v.toLocaleString()}` : "—"}</span>
                   </div>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="p-4 text-[11px] text-dim">No wallet artefacts in the current window.</p>
+            <p className="px-3.5 py-4 text-[10px] text-dim">No wallet artefacts in window.</p>
           )}
-        </Panel>
-      </div>
-
-      <Panel>
-        <PanelHeader title="Archetype distribution" subtitle="Threat actor classes observed on the grid" icon={<Zap />} />
-        <div className="grid grid-cols-2 divide-hair/60 sm:grid-cols-3 lg:grid-cols-6">
-          {Object.entries(
-            suspects.reduce<Record<string, number>>((acc, p) => {
-              acc[p.archetype] = (acc[p.archetype] ?? 0) + 1;
-              return acc;
-            }, {}),
-          ).map(([k, v]) => {
-            const spark = Array.from({ length: 14 }, (_, i) => 4 + Math.round(Math.sin(i / 1.7 + v) * 5 + i / 2));
-            return (
-              <div key={k} className="border-r border-hair/60 px-3.5 py-3 last:border-0">
-                <p className="text-[10.5px] font-medium text-ink">{ARCHETYPE_LABEL[k as keyof typeof ARCHETYPE_LABEL]}</p>
-                <p className="mono text-[18px] font-semibold text-ink">{v}</p>
-                <Sparkline data={spark} height={22} stroke="#22d3ee" />
-              </div>
-            );
-          })}
+          <div className="border-t border-rule px-3.5 py-2">
+            <Def k="Screening" v="OFAC / UK HMT" mono={false} />
+            <Def k="Match" v="none" mono={false} />
+            <Def k="Retention" v="120 days" mono={false} />
+          </div>
         </div>
-      </Panel>
+      </section>
+
+      <section>
+        <Head index="08.6" title="Archetype distribution" meta="actor classes on the grid" />
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
+          {archetypes.map(([k, v], i) => (
+            <div key={k} className={cn("border-b border-rule px-3.5 py-2.5 md:border-r", i % 6 === 5 && "xl:border-r-0")}>
+              <p className="truncate text-[10px] text-muted">{ARCHETYPE_LABEL[k as keyof typeof ARCHETYPE_LABEL]}</p>
+              <p className="display mt-1 text-[22px]">{v}</p>
+              <Columns
+                data={Array.from({ length: 11 }, (_, j) => 3 + Math.round(Math.sin(j / 1.8 + v) * 3 + j / 2))}
+                className="mt-1.5 h-6"
+              />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <footer className="flex flex-wrap items-center gap-3 border-t border-rule px-5 py-2.5">
+        <Tag tone="dim">stix 2.1</Tag>
+        <Tag tone="dim">taxii push</Tag>
+        <span className="text-[9.5px] text-dim">
+          Enrichment is synthetic in this build; wire a real feed in <span className="tnum">SENTRY</span>.
+        </span>
+      </footer>
     </div>
   );
 }
