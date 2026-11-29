@@ -20,8 +20,8 @@
   --dim: #86867c;
 
   /* rules ------------------------------------------------------- */
-  --rule: #e3e3db;
-  --rule-strong: #c9c9bf;
+  --rule: #e8e8e2;
+  --rule-strong: #d3d3c9;
 
   /* one accent, used deliberately ------------------------------- */
   --accent: #ff4f00;
@@ -53,8 +53,8 @@
   --muted: #a3a39a;
   --dim: #74746c;
 
-  --rule: #262623;
-  --rule-strong: #3a3a35;
+  --rule: #232322;
+  --rule-strong: #35352f;
 
   --accent: #ff5a1f;
 
@@ -128,9 +128,19 @@
    ------------------------------------------------------------------ */
 
 .eyebrow {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--dim);
+  font-weight: 400;
+}
+
+/* a rarer, true micro-label — use only where a field name is genuinely needed */
+.eyebrow-cap {
   font-family: var(--font-mono);
   font-size: 9.5px;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--dim);
   font-weight: 500;
@@ -185,7 +195,7 @@
 
 /* a rule that carries data: thin, dense, precise */
 .data-rule {
-  height: 3px;
+  height: 2px;
   background: var(--rule);
   position: relative;
   overflow: hidden;

@@ -26,25 +26,25 @@ export function EngagementConsole({ sessions }: { sessions: Session[] }) {
   const session = sessions.find((s) => s.id === activeId) ?? null;
 
   return (
-    <div className="grid border-b border-rule xl:grid-cols-[264px_minmax(0,1fr)_312px]">
+    <div className="grid border-t border-rule xl:grid-cols-[252px_minmax(0,1fr)_300px]">
       {/* index */}
-      <div className="border-b border-rule xl:border-b-0 xl:border-r">
-        <Head index="03.1" title="Engagement index" meta={`${sessions.length} sessions`} />
-        <div className="scroll-thin max-h-[680px] overflow-y-auto">
+      <div className="border-b border-rule pb-4 xl:border-b-0 xl:border-r">
+        <Head title="Engagement index" meta={`${sessions.length} sessions`} />
+        <div className="scroll-thin max-h-[680px] overflow-y-auto pt-1">
           {sessions.map((s) => (
             <button
               key={s.id}
               onClick={() => setSelected(s.id)}
               className={cn(
-                "flex w-full items-center gap-2 border-b border-rule px-3 py-2 text-left transition-colors last:border-0",
+                "flex w-full items-center gap-2 px-4 py-2 text-left transition-colors",
                 activeId === s.id ? "bg-surface-2" : "hover:bg-surface-2",
               )}
             >
               <Dot tone={SEV_TONE[s.severity]} pulse={s.status === "live"} />
-              <span className="tnum w-[44px] shrink-0 text-[9px] text-dim">{s.id}</span>
+              <span className="tnum w-[42px] shrink-0 text-[10.5px] text-dim">{s.id}</span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[11px] leading-tight text-ink">{s.attackerHandle}</p>
-                <p className="truncate text-[9px] leading-tight text-dim">{INTENT_LABEL[s.intent]}</p>
+                <p className="truncate text-[11.5px] leading-tight text-ink">{s.attackerHandle}</p>
+                <p className="truncate text-[10px] leading-tight text-dim">{INTENT_LABEL[s.intent]}</p>
               </div>
               <span className="tnum shrink-0 text-[10px] text-ink">{s.matchConfidence}</span>
             </button>
@@ -81,9 +81,8 @@ function Transcript({ session }: { session: Session }) {
   };
 
   return (
-    <div className="flex min-h-[680px] min-w-0 flex-col border-b border-rule xl:border-b-0">
+    <div className="flex min-h-[680px] min-w-0 flex-col border-b border-rule xl:border-b-0 xl:border-r">
       <Head
-        index="03.2"
         title={
           <span className="flex items-baseline gap-2">
             <span className="tnum text-[10px] text-dim">{session.id}</span>
@@ -94,7 +93,7 @@ function Transcript({ session }: { session: Session }) {
         right={
           <button
             onClick={() => promote(session.id)}
-            className="border border-ink px-2 py-[3px] text-[9.5px] font-medium uppercase tracking-[0.06em] text-ink transition-colors hover:bg-ink hover:text-paper"
+            className="border border-ink px-2 py-[3px] text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink transition-colors hover:bg-ink hover:text-paper"
           >
             Escalate
           </button>
@@ -102,27 +101,27 @@ function Transcript({ session }: { session: Session }) {
       />
 
       {/* metadata ledger strip */}
-      <div className="grid grid-cols-2 border-b border-rule sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-y-2 border-b border-rule px-4 py-3 sm:grid-cols-4">
         {[
           ["Egress", session.network.ip, `${session.network.asn} / ${session.network.geo.city}`],
           ["Dwell", `${Math.floor(session.telemetry.dwellTimeSec / 60)}m ${session.telemetry.dwellTimeSec % 60}s`, `${session.telemetry.reconnects} reconnects`],
           ["Cadence", `${session.telemetry.keyboardCadenceMs}ms`, `${(session.telemetry.typoRate * 100).toFixed(1)}% typo`],
           ["Locale", session.fingerprint.localeFingerprint, session.fingerprint.anonymizer],
         ].map(([label, value, sub], i) => (
-          <div key={label} className={cn("px-3.5 py-2", i > 0 && "border-l border-rule")}>
-            <p className="eyebrow">{label}</p>
-            <p className="tnum mt-1 truncate text-[11px] text-ink">{value}</p>
-            <p className="truncate text-[9px] text-dim">{sub}</p>
+          <div key={label} className="min-w-0">
+            <p className="text-[10.5px] text-dim">{label}</p>
+            <p className="tnum mt-0.5 truncate text-[11.5px] text-ink">{value}</p>
+            <p className="truncate text-[10px] text-dim">{sub}</p>
           </div>
         ))}
       </div>
 
       {/* transcript body — a document, ruled rows, hairline marginalia */}
       <div ref={scroller} className="scroll-thin flex-1 overflow-y-auto">
-        <div className="flex items-center gap-2 border-b border-rule bg-surface-2 px-3.5 py-1.5">
-          <span className="eyebrow">Transcript</span>
-          <span className="tnum text-[9px] text-dim">opened {clock(session.startedAt)} UTC</span>
-          <span className="ml-auto eyebrow">hash-chained</span>
+        <div className="flex items-center gap-2 px-4 py-2">
+          <span className="text-[10.5px] text-dim">
+            Opened {clock(session.startedAt)} UTC · hash-chained
+          </span>
         </div>
         {session.messages.map((m) => (
           <MessageRow key={m.id} message={m} />
@@ -130,7 +129,7 @@ function Transcript({ session }: { session: Session }) {
         {session.status === "live" ? (
           <div className="flex items-center gap-2 px-3.5 py-2">
             <Dot tone="accent" pulse />
-            <span className="tnum text-[9.5px] text-dim">
+            <span className="tnum text-[10.5px] text-dim">
               MIRAGE composing in-character reply
               <span className="ml-0.5 inline-block h-2.5 w-[5px] animate-pulse bg-accent align-middle" />
             </span>
@@ -140,12 +139,12 @@ function Transcript({ session }: { session: Session }) {
 
       {/* composer */}
       <div className="border-t border-rule">
-        <div className="flex items-stretch border-b border-rule">
+        <div className="flex items-stretch border-b border-rule px-2 pt-1.5">
           <button
             onClick={() => setAsAttacker(false)}
             className={cn(
-              "flex-1 border-r border-rule px-3 py-1.5 text-[9.5px] font-medium uppercase tracking-[0.06em] transition-colors",
-              !asAttacker ? "bg-ink text-paper" : "text-dim hover:bg-surface-2 hover:text-ink",
+              "flex-1 px-3 py-1.5 text-[11px] font-medium transition-colors",
+              !asAttacker ? "text-ink" : "text-dim hover:text-muted",
             )}
           >
             Analyst note
@@ -153,8 +152,8 @@ function Transcript({ session }: { session: Session }) {
           <button
             onClick={() => setAsAttacker(true)}
             className={cn(
-              "flex-1 px-3 py-1.5 text-[9.5px] font-medium uppercase tracking-[0.06em] transition-colors",
-              asAttacker ? "bg-accent text-accent-ink" : "text-dim hover:bg-surface-2 hover:text-ink",
+              "flex-1 px-3 py-1.5 text-[11px] font-medium transition-colors",
+              asAttacker ? "text-accent" : "text-dim hover:text-muted",
             )}
           >
             Inject attacker turn
@@ -197,17 +196,17 @@ function MessageRow({ message }: { message: ChatMessage }) {
   const who = isAttacker ? "ATK" : isAnalyst ? "ANL" : "HNY";
 
   return (
-    <div className="tick-in grid grid-cols-[52px_minmax(0,1fr)] gap-x-3 border-b border-rule px-3.5 py-2 last:border-0">
+    <div className="tick-in grid grid-cols-[50px_minmax(0,1fr)] gap-x-3 px-4 py-2.5">
       <div className="flex flex-col gap-0.5 pt-px">
         <span
           className={cn(
-            "tnum text-[9px] font-medium",
+            "tnum text-[10px] font-medium",
             isAttacker ? "text-crit" : isAnalyst ? "text-info" : "text-ok",
           )}
         >
           {who}
         </span>
-        <span className="tnum text-[8.5px] text-dim">{clock(message.ts)}</span>
+        <span className="tnum text-[10px] text-dim">{clock(message.ts)}</span>
       </div>
       <div className="min-w-0">
         <p
@@ -220,17 +219,17 @@ function MessageRow({ message }: { message: ChatMessage }) {
           {message.content}
         </p>
         {message.detections?.length ? (
-          <div className="mt-1.5 flex flex-wrap gap-x-2 gap-y-1">
+          <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1">
             {message.detections.map((d) => (
               <span
                 key={d.id}
-                className="flex items-baseline gap-1 border-l-2 border-rule-strong pl-1.5 text-[9px] text-dim"
+                className="flex items-baseline gap-1 text-[10px] text-dim"
               >
                 <span className={cn("font-medium", TONE_CLASS[CAT_TONE[d.category]])}>
                   +
                 </span>
                 {d.label}
-                {d.mitre ? <span className="tnum text-[8.5px] text-info">{d.mitre}</span> : null}
+                {d.mitre ? <span className="tnum text-[10px] text-info">{d.mitre}</span> : null}
               </span>
             ))}
           </div>
@@ -249,25 +248,27 @@ function Analysis({ session }: { session: Session }) {
   );
 
   return (
-    <div className="min-w-0">
-      <Head index="03.3" title="Attribution" meta="inference in progress" />
+    <div className="min-w-0 pb-4">
+      <Head title="Attribution" meta="inference in progress" />
 
-      <div className="grid grid-cols-2 border-b border-rule">
-        <div className="border-r border-rule px-3.5 py-2.5">
-          <p className="eyebrow">Match confidence</p>
-          <p className="display mt-1 text-[30px]">{session.matchConfidence}</p>
-          <Rule value={session.matchConfidence} tone={session.matchConfidence > 75 ? "ok" : "med"} className="mt-1" />
+      <div className="flex items-end gap-8 px-5 py-3">
+        <div>
+          <p className="text-[10.5px] text-dim">Match</p>
+          <p className="display mt-1 text-[26px]">{session.matchConfidence}</p>
         </div>
-        <div className="px-3.5 py-2.5">
-          <p className="eyebrow">Severity</p>
-          <p className="display mt-1 text-[30px]">
-            {session.severity === "critical" ? "CR" : session.severity === "high" ? "HI" : session.severity === "medium" ? "MD" : "LO"}
+        <div>
+          <p className="text-[10.5px] text-dim">Severity</p>
+          <p className={cn("mt-1 text-[13px] font-medium", TONE_CLASS[SEV_TONE[session.severity]])}>
+            {session.severity}
           </p>
-          <p className={cn("eyebrow mt-1", TONE_CLASS[SEV_TONE[session.severity]])}>{session.severity}</p>
+        </div>
+        <div>
+          <p className="text-[10.5px] text-dim">Intel gain</p>
+          <p className="tnum mt-1 text-[13px] text-ink">+{session.intelGain}</p>
         </div>
       </div>
 
-      <div className="border-b border-rule px-3.5 py-2">
+      <div className="px-5 pb-1">
         <Def k="Intent" v={INTENT_LABEL[session.intent]} mono={false} />
         <Def k="Skill" v={titleCase(session.skill)} mono={false} />
         <Def k="Tool hash" v={session.fingerprint.toolHash} />
@@ -279,10 +280,10 @@ function Analysis({ session }: { session: Session }) {
         />
       </div>
 
-      <div className="border-b border-rule px-3.5 py-2">
+      <div className="px-5 py-2">
         <div className="flex items-center justify-between">
-          <p className="eyebrow">Keystroke cadence</p>
-          <span className="tnum text-[9.5px] text-dim">{session.telemetry.keyboardCadenceMs}ms</span>
+          <p className="text-[10.5px] text-dim">Keystroke cadence</p>
+          <span className="tnum text-[10.5px] text-dim">{session.telemetry.keyboardCadenceMs}ms</span>
         </div>
         <svg viewBox="0 0 100 20" preserveAspectRatio="none" className="mt-1 h-5 w-full">
           <path
@@ -293,41 +294,38 @@ function Analysis({ session }: { session: Session }) {
             className="stroke-ink"
           />
         </svg>
-        <div className="mt-1 grid grid-cols-3 border-t border-rule pt-1">
+        <div className="mt-2 grid grid-cols-3">
           {[
             ["Cmds", session.telemetry.commandCount],
             ["Det.", session.detections.length],
             ["Gain", `+${session.intelGain}`],
           ].map(([l, v]) => (
             <div key={l as string}>
-              <p className="tnum text-[11px] text-ink">{v}</p>
-              <p className="eyebrow text-[8px]">{l}</p>
+              <p className="tnum text-[11.5px] text-ink">{v}</p>
+              <p className="text-[10px] text-dim">{l}</p>
             </div>
           ))}
         </div>
       </div>
 
-      <div className="border-b border-rule">
-        <div className="flex items-center justify-between border-b border-rule px-3.5 py-1.5">
-          <span className="eyebrow">Detections</span>
-          <span className="tnum text-[9px] text-dim">{session.detections.length}</span>
+      <div>
+        <div className="flex items-center justify-between px-5 pb-1 pt-2">
+          <span className="text-[10.5px] text-dim">Detections</span>
+          <span className="tnum text-[10px] text-dim">{session.detections.length}</span>
         </div>
-        <div className="scroll-thin max-h-[240px] overflow-y-auto">
+        <div className="scroll-thin max-h-[240px] overflow-y-auto px-5 pb-2">
           {session.detections.map((d) => (
-            <div key={d.id} className="border-b border-rule px-3.5 py-1.5 last:border-0">
-              <div className="flex items-baseline gap-1.5">
-                <Dot tone={CAT_TONE[d.category]} />
-                <p className="min-w-0 flex-1 text-[10.5px] leading-snug text-ink">{d.label}</p>
-                <span className="tnum shrink-0 text-[8.5px] text-dim">{d.confidence}</span>
-              </div>
-              <p className="mt-0.5 pl-3.5 text-[9px] leading-snug text-dim">{d.detail}</p>
+            <div key={d.id} className="flex items-baseline gap-2 py-1">
+              <Dot tone={CAT_TONE[d.category]} />
+              <p className="min-w-0 flex-1 text-[11px] leading-snug text-ink">{d.label}</p>
+              <span className="tnum shrink-0 text-[10.5px] text-dim">{d.confidence}</span>
             </div>
           ))}
         </div>
       </div>
 
-      <div className="px-3.5 py-2">
-        <p className="eyebrow mb-1.5">Fingerprint</p>
+      <div className="px-5 py-2">
+        <p className="mb-1.5 text-[10.5px] text-dim">Fingerprint</p>
         <Chips values={session.fingerprint.tooling} />
         <Chips values={session.fingerprint.ttps} tone="info" className="mt-1" />
         <Chips values={session.fingerprint.c2Indicators} tone="high" className="mt-1" />
@@ -336,9 +334,9 @@ function Analysis({ session }: { session: Session }) {
         ) : null}
       </div>
 
-      <div className="border-t border-rule px-3.5 py-2">
-        <p className="eyebrow mb-1">Summary</p>
-        <p className="text-[10px] leading-relaxed text-muted">{session.summary}</p>
+      <div className="px-5 pb-4 pt-2">
+        <p className="mb-1 text-[10.5px] text-dim">Summary</p>
+        <p className="text-[11px] leading-relaxed text-muted">{session.summary}</p>
         <div className="mt-1.5 flex flex-wrap gap-1.5">
           {session.engagedAgents.map((a) => (
             <Tag key={a} tone="info">{a}</Tag>

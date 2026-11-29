@@ -55,13 +55,13 @@ export default function Audit() {
 
   return (
     <div>
-      <section className="flex flex-wrap items-end justify-between gap-4 border-b border-rule px-5 py-5 lg:px-7">
+      <section className="flex flex-wrap items-end justify-between gap-6 px-6 pb-8 pt-10 lg:px-10">
         <div>
-          <p className="eyebrow">Chapter 09 / Audit</p>
-          <h1 className="headline mt-2 text-[30px] lg:text-[38px]">
+          <p className="text-[11px] text-dim">Audit</p>
+          <h1 className="headline mt-3 text-[30px] lg:text-[36px]">
             Every decision, in order
           </h1>
-          <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-muted">
+          <p className="mt-3 max-w-lg text-[12.5px] leading-relaxed text-muted">
             Autonomous action is only defensible if it is replayable. Each record is hashed with its
             predecessor, so any retroactive edit breaks the chain from that point forward.
           </p>
@@ -75,7 +75,6 @@ export default function Audit() {
 
       <section>
         <Head
-          index="09.1"
           title="Record chain"
           meta={`head ${head}`}
           right={
@@ -97,7 +96,7 @@ export default function Audit() {
               { value: "info", label: "Info" },
             ]}
           />
-          <span className="tnum ml-auto pr-1 text-[9px] text-dim">
+          <span className="tnum ml-auto pr-1 text-[10px] text-dim">
             anchor / 60s · worm · 180d
           </span>
         </div>
@@ -109,7 +108,7 @@ export default function Audit() {
                   <th
                     key={h}
                     className={cn(
-                      "eyebrow px-3 py-1.5 text-left font-medium",
+                      "text-[10.5px] px-3 py-1.5 text-left font-medium",
                       i === 5 && "hidden text-right md:table-cell",
                       i === 4 && "hidden sm:table-cell",
                     )}
@@ -122,14 +121,14 @@ export default function Audit() {
             <tbody>
               {rows.map((e, i) => (
                 <tr key={e.id} className="border-b border-rule last:border-0 hover:bg-surface-2">
-                  <td className="tnum w-9 px-3 py-1.5 align-top text-[8.5px] text-dim">
+                  <td className="tnum w-9 px-3 py-1.5 align-top text-[10px] text-dim">
                     {String(rows.length - i).padStart(3, "0")}
                   </td>
-                  <td className="tnum whitespace-nowrap px-3 py-1.5 align-top text-[9px] text-dim">
+                  <td className="tnum whitespace-nowrap px-3 py-1.5 align-top text-[10px] text-dim">
                     {new Date(e.ts).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
                   </td>
                   <td className="px-3 py-1.5 align-top">
-                    <span className="tnum text-[9px] font-medium uppercase tracking-[0.05em] text-ink">
+                    <span className="tnum text-[10px] font-medium uppercase tracking-[0.05em] text-ink">
                       {e.actor}
                     </span>
                   </td>
@@ -137,10 +136,10 @@ export default function Audit() {
                   <td className="hidden px-3 py-1.5 align-top sm:table-cell">
                     <span className="flex items-center gap-1.5">
                       <Dot tone={LEVEL_TONE[e.level]} />
-                      <span className={cn("eyebrow", TONE_CLASS[LEVEL_TONE[e.level]])}>{e.level}</span>
+                      <span className={cn("text-[10.5px]", TONE_CLASS[LEVEL_TONE[e.level]])}>{e.level}</span>
                     </span>
                   </td>
-                  <td className="tnum hidden px-3 py-1.5 text-right align-top text-[8.5px] text-dim md:table-cell">
+                  <td className="tnum hidden px-3 py-1.5 text-right align-top text-[10px] text-dim md:table-cell">
                     {chained.get(e.id)}
                   </td>
                 </tr>
@@ -152,7 +151,7 @@ export default function Audit() {
 
       <section className="grid border-t border-rule lg:grid-cols-2">
         <div className="border-b border-rule lg:border-b-0 lg:border-r">
-          <Head index="09.2" title="Agent accountability" meta="decision volume per agent" />
+          <Head title="Agent accountability" meta="decision volume per agent" />
           <table className="w-full">
             <tbody>
               {agents.map((a) => {
@@ -176,21 +175,21 @@ export default function Audit() {
         </div>
 
         <div>
-          <Head index="09.3" title="Integrity attestation" meta="how the chain is protected" />
-          <div className="px-5 py-3">
+          <Head title="Integrity attestation" meta="how the chain is protected" />
+          <div className="px-6 py-3">
             <div className="border border-rule bg-surface-2 px-3 py-2">
-              <p className="tnum text-[9.5px] leading-relaxed text-muted">
+              <p className="tnum text-[10.5px] leading-relaxed text-muted">
                 record_hash = SHA256( prev_hash ‖ event_id ‖ actor ‖ payload )
               </p>
-              <p className="tnum mt-1 text-[9.5px] text-dim">anchor = 60s → WORM store</p>
-              <p className="tnum text-[9.5px] text-dim">retention = 180d · legal-hold override</p>
+              <p className="tnum mt-1 text-[10.5px] text-dim">anchor = 60s → WORM store</p>
+              <p className="tnum text-[10.5px] text-dim">retention = 180d · legal-hold override</p>
             </div>
             <div className="mt-2">
               <Def k="Last verification" v={mountedAt ? new Date(mountedAt).toISOString().slice(0, 19).replace("T", " ") : "—"} />
               <Def k="Result" v="passed" mono={false} />
               <Def k="Anchor head" v={head} />
             </div>
-            <p className="mt-2 text-[9.5px] leading-relaxed text-dim">
+            <p className="mt-2 text-[10.5px] leading-relaxed text-dim">
               This demonstration computes the chain client-side from synthetic events. A production
               deployment would anchor to an external timestamping authority.
             </p>

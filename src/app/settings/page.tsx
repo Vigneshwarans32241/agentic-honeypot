@@ -48,7 +48,7 @@ function Row({
   danger?: boolean;
 }) {
   return (
-    <div className="grid grid-cols-[1fr_auto] items-center gap-4 border-b border-rule px-5 py-3 last:border-0">
+    <div className="grid grid-cols-[1fr_auto] items-center gap-4 border-b border-rule px-6 py-3 last:border-0">
       <div className="min-w-0">
         <p className={cn("text-[11.5px] font-medium", danger ? "text-crit" : "text-ink")}>{title}</p>
         <p className="mt-0.5 text-[10px] leading-relaxed text-dim">{desc}</p>
@@ -67,13 +67,13 @@ export default function Controls() {
 
   return (
     <div>
-      <section className="flex flex-wrap items-end justify-between gap-4 border-b border-rule px-5 py-5 lg:px-7">
+      <section className="flex flex-wrap items-end justify-between gap-6 px-6 pb-8 pt-10 lg:px-10">
         <div>
-          <p className="eyebrow">Chapter 10 / Controls</p>
-          <h1 className="headline mt-2 text-[30px] lg:text-[38px]">
+          <p className="text-[11px] text-dim">Controls</p>
+          <h1 className="headline mt-3 text-[30px] lg:text-[36px]">
             Rules of engagement
           </h1>
-          <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-muted">
+          <p className="mt-3 max-w-lg text-[12.5px] leading-relaxed text-muted">
             Deception is a capability you grant, not a default. These are the limits the fleet
             operates under — and the switch that stops it.
           </p>
@@ -87,7 +87,7 @@ export default function Controls() {
 
       <section className="grid border-b border-rule lg:grid-cols-2">
         <div className="border-b border-rule lg:border-b-0 lg:border-r">
-          <Head index="10.1" title="Simulation" meta="cadence and playback" />
+          <Head title="Simulation" meta="cadence and playback" />
           <Row title="Grid state" desc="Pausing freezes intrusion generation and all agent ticks.">
             <Btn onClick={togglePause} tone={settings.paused ? "solid" : "ghost"}>
               {settings.paused ? "Resume" : "Hold"}
@@ -100,7 +100,7 @@ export default function Controls() {
                   key={v}
                   onClick={() => patch({ speed: v })}
                   className={cn(
-                    "border-r border-rule px-2 py-1 text-[9.5px] last:border-0",
+                    "border-r border-rule px-2 py-1 text-[10.5px] last:border-0",
                     settings.speed === v ? "bg-ink text-paper" : "text-dim hover:text-ink",
                   )}
                 >
@@ -125,7 +125,7 @@ export default function Controls() {
         </div>
 
         <div>
-          <Head index="10.2" title="Deception limits" meta="what decoys may do" />
+          <Head title="Deception limits" meta="what decoys may do" />
           <Row title="Auto-create case files" desc="Open a package when attribution confidence exceeds 80%.">
             <Toggle checked={settings.autoCase} onChange={(v) => patch({ autoCase: v })} />
           </Row>
@@ -140,18 +140,18 @@ export default function Controls() {
             <Toggle checked={settings.engageLegit} onChange={(v) => patch({ engageLegit: v })} danger />
           </Row>
           {settings.engageLegit ? (
-            <div className="border-b border-rule bg-crit/10 px-5 py-2.5">
+            <div className="border-b border-rule bg-crit/10 px-6 py-2.5">
               <p className="flex items-center gap-1.5">
                 <Dot tone="crit" pulse />
-                <span className="eyebrow text-crit">Scope override active</span>
+                <span className="text-[10.5px] text-crit">Scope override active</span>
               </p>
-              <p className="mt-1 text-[9.5px] leading-relaxed text-crit">
+              <p className="mt-1 text-[10.5px] leading-relaxed text-crit">
                 Penetration testers and authorised researchers may be deceived. Guardian has flagged
                 this state for review; a supervisor should confirm within the hour.
               </p>
             </div>
           ) : null}
-          <div className="px-5 py-2.5">
+          <div className="px-6 py-2.5">
             <Def k="Non-coercion" v="enforced" mono={false} />
             <Def k="No capability uplift" v="enforced" mono={false} />
             <Def k="Rate limit / source" v="40 msg/h" />
@@ -161,12 +161,12 @@ export default function Controls() {
       </section>
 
       <section className="border-b border-rule">
-        <Head index="10.3" title="Autonomy caps" meta="per-agent ceiling on unsupervised action" />
+        <Head title="Autonomy caps" meta="per-agent ceiling on unsupervised action" />
         <table className="w-full">
           <thead className="border-b border-rule">
             <tr>
               {["Agent", "Role", "Autonomy", "Ceiling", "State"].map((h, i) => (
-                <th key={h} className={cn("eyebrow px-3.5 py-1.5 text-left font-medium", i === 3 && "hidden sm:table-cell")}>
+                <th key={h} className={cn("text-[10.5px] px-3.5 py-1.5 text-left font-medium", i === 3 && "hidden sm:table-cell")}>
                   {h}
                 </th>
               ))}
@@ -206,8 +206,8 @@ export default function Controls() {
       </section>
 
       <section className="grid lg:grid-cols-2">
-        <div className="border-b border-rule px-5 py-4 lg:border-b-0 lg:border-r">
-          <p className="eyebrow">Legal posture</p>
+        <div className="border-b border-rule px-6 py-4 lg:border-b-0 lg:border-r">
+          <p className="text-[10.5px] text-dim">Legal posture</p>
           <div className="mt-2 space-y-2 text-[10.5px] leading-relaxed text-muted">
             <p>
               The grid is <span className="text-ink">defensive-only</span>. Decoy agents may misdirect,
@@ -221,8 +221,8 @@ export default function Controls() {
             </p>
           </div>
         </div>
-        <div className="px-5 py-4">
-          <p className="eyebrow">Build profile</p>
+        <div className="px-6 py-4">
+          <p className="text-[10.5px] text-dim">Build profile</p>
           <div className="mt-2">
             <Def k="Application" v="HONEYNET/OPS v1.0.0" />
             <Def k="Framework" v="Next 15 / React 19 / TS" mono={false} />
@@ -231,7 +231,7 @@ export default function Controls() {
             <Def k="Deception" v="deterministic policy" mono={false} />
           </div>
           <div className="mt-2 border-l-2 border-accent bg-accent/5 py-1.5 pl-2.5">
-            <p className="text-[9.5px] leading-relaxed text-muted">
+            <p className="text-[10.5px] leading-relaxed text-muted">
               Demonstration build. Every suspect, wallet, IP and conversation is fabricated. Not for
               operational use without legal authorisation.
             </p>

@@ -62,33 +62,25 @@ export function Section({
   );
 }
 
-/** Section head: eyebrow index + title, hairline underneath. */
+/** Section head. One title, one optional subtitle. No numbering. */
 export function Head({
-  index,
   title,
   meta,
   right,
   className,
 }: {
-  index?: string;
   title: ReactNode;
   meta?: ReactNode;
   right?: ReactNode;
   className?: string;
 }) {
   return (
-    <header
-      className={cn(
-        "flex items-baseline gap-3 border-b border-rule px-4 py-2.5",
-        className,
-      )}
-    >
-      {index ? <span className="tnum shrink-0 text-[10px] text-dim">{index}</span> : null}
-      <h2 className="headline min-w-0 truncate text-[13.5px]">{title}</h2>
-      {meta ? (
-        <span className="eyebrow hidden shrink-0 truncate md:inline">{meta}</span>
-      ) : null}
-      {right ? <div className="ml-auto flex shrink-0 items-center gap-2">{right}</div> : null}
+    <header className={cn("flex items-baseline gap-3 pb-2 pt-6", className)}>
+      <div className="min-w-0">
+        <h2 className="headline truncate text-[15px]">{title}</h2>
+        {meta ? <p className="mt-0.5 truncate text-[11.5px] text-dim">{meta}</p> : null}
+      </div>
+      {right ? <div className="ml-auto flex shrink-0 items-center gap-3">{right}</div> : null}
     </header>
   );
 }
@@ -111,7 +103,7 @@ export function Tag({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 whitespace-nowrap px-1.5 py-[2px] text-[9.5px] font-medium uppercase tracking-[0.08em]",
+        "inline-flex items-center gap-1.5 whitespace-nowrap px-1.5 py-[2px] text-[10.5px] font-medium",
         filled
           ? cn("text-accent-ink", TONE_RULE[tone])
           : cn("border border-current/25", TONE_TEXT[tone]),
@@ -164,7 +156,7 @@ export function Figure({
   };
   return (
     <div className={cn("min-w-0", className)}>
-      {label ? <p className="eyebrow mb-1.5 truncate">{label}</p> : null}
+      {label ? <p className="mb-1.5 truncate text-[11px] text-dim">{label}</p> : null}
       <p className={cn("display flex items-baseline gap-1", sizes[size], TONE_TEXT[tone])}>
         {value}
         {unit ? <span className="text-[11px] font-normal tracking-normal text-dim">{unit}</span> : null}
@@ -191,13 +183,13 @@ export function Stat({
   className?: string;
 }) {
   return (
-    <div className={cn("border-l border-rule px-4 py-3 first:border-l-0", className)}>
-      <p className="eyebrow">{label}</p>
-      <p className={cn("display mt-2 text-[26px]", TONE_TEXT[tone])}>
+    <div className={cn("px-6 py-4", className)}>
+      <p className="text-[11px] text-dim">{label}</p>
+      <p className={cn("display mt-1.5 text-[24px]", TONE_TEXT[tone])}>
         {value}
         {unit ? <span className="ml-1 text-[11px] font-normal tracking-normal text-dim">{unit}</span> : null}
       </p>
-      {note ? <p className="mt-1 truncate text-[10px] text-dim">{note}</p> : null}
+      {note ? <p className="mt-1 truncate text-[10.5px] text-dim">{note}</p> : null}
     </div>
   );
 }
@@ -223,7 +215,7 @@ export function Rule({
       <div className="data-rule flex-1">
         <span className={TONE_RULE[tone]} style={{ width: `${v}%` }} />
       </div>
-      {showValue ? <span className="tnum w-7 text-right text-[9.5px] text-dim">{Math.round(v)}</span> : null}
+      {showValue ? <span className="tnum w-7 text-right text-[10px] text-dim">{Math.round(v)}</span> : null}
     </div>
   );
 }
@@ -355,7 +347,7 @@ export function Tabs<T extends string>({
             key={o.value}
             onClick={() => onChange(o.value)}
             className={cn(
-              "relative -mb-px border-b px-2.5 py-1 text-[10.5px] font-medium uppercase tracking-[0.06em] transition-colors",
+              "relative -mb-px border-b px-3 py-1.5 text-[11.5px] font-medium transition-colors",
               active
                 ? "border-accent text-ink"
                 : "border-transparent text-dim hover:text-muted",
@@ -363,7 +355,7 @@ export function Tabs<T extends string>({
           >
             {o.label}
             {o.count !== undefined ? (
-              <span className="tnum ml-1.5 text-[9.5px] text-dim">{o.count}</span>
+              <span className="tnum ml-1.5 text-[10px] text-dim">{o.count}</span>
             ) : null}
           </button>
         );
@@ -398,8 +390,8 @@ export function Btn({
       disabled={disabled}
       title={title}
       className={cn(
-        "inline-flex items-center gap-1.5 whitespace-nowrap border font-medium uppercase tracking-[0.06em] transition-colors disabled:cursor-not-allowed disabled:opacity-40",
-        size === "sm" ? "px-2 py-1 text-[9.5px]" : "px-2.5 py-[5px] text-[10px]",
+        "inline-flex items-center gap-1.5 whitespace-nowrap border font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40",
+        size === "sm" ? "px-2 py-1 text-[10.5px]" : "px-2.5 py-1 text-[11px]",
         tone === "accent"
           ? "border-accent bg-accent text-accent-ink hover:brightness-95"
           : tone === "solid"
@@ -429,18 +421,18 @@ export function Def({
   className?: string;
 }) {
   return (
-    <div className={cn("flex items-baseline justify-between gap-6 border-b border-rule py-[5px] last:border-0", className)}>
-      <span className="shrink-0 text-[10.5px] text-dim">{k}</span>
-      <span className={cn("min-w-0 truncate text-right text-[11px]", mono && "tnum", "text-ink")}>{v}</span>
+    <div className={cn("flex items-baseline justify-between gap-6 py-[6px]", className)}>
+      <span className="shrink-0 text-[11px] text-dim">{k}</span>
+      <span className={cn("min-w-0 truncate text-right text-[11.5px]", mono && "tnum", "text-ink")}>{v}</span>
     </div>
   );
 }
 
 export function Empty({ title, hint }: { title: string; hint?: string }) {
   return (
-    <div className="flex flex-col items-start gap-1 px-4 py-10">
+    <div className="flex flex-col items-start gap-1 px-6 py-12">
       <p className="text-[12.5px] text-muted">{title}</p>
-      {hint ? <p className="max-w-sm text-[10.5px] leading-relaxed text-dim">{hint}</p> : null}
+      {hint ? <p className="max-w-sm text-[11px] leading-relaxed text-dim">{hint}</p> : null}
     </div>
   );
 }
@@ -461,11 +453,46 @@ export function Chips({
       {values.map((v, i) => (
         <span
           key={`${v}-${i}`}
-          className={cn("tnum max-w-full truncate border-l-2 border-rule pl-1.5 text-[9.5px]", TONE_TEXT[tone])}
+          className={cn("tnum max-w-full truncate text-[10.5px]", TONE_TEXT[tone])}
         >
           {v}
         </span>
       ))}
     </div>
   );
+}
+
+/* ------------------------------------------------------------------ */
+/* Page shell — one vertical rhythm for every screen                   */
+/* ------------------------------------------------------------------ */
+
+export function Page({ children }: { children: ReactNode }) {
+  return <div className="pb-14">{children}</div>;
+}
+
+export function Hero({
+  kicker,
+  title,
+  blurb,
+  right,
+}: {
+  kicker: string;
+  title: ReactNode;
+  blurb: string;
+  right?: ReactNode;
+}) {
+  return (
+    <section className="flex flex-wrap items-end justify-between gap-6 px-6 pb-8 pt-10 lg:px-10">
+      <div>
+        <p className="text-[11px] text-dim">{kicker}</p>
+        <h1 className="headline mt-3 text-[30px] lg:text-[36px]">{title}</h1>
+        <p className="mt-3 max-w-lg text-[12.5px] leading-relaxed text-muted">{blurb}</p>
+      </div>
+      {right ? <div className="flex items-end gap-8">{right}</div> : null}
+    </section>
+  );
+}
+
+export function Band({ children, className }: { children: ReactNode; className?: string }) {
+  return <section className={cn("px-6 lg:px-10", className)}>{children}</section>;
 }

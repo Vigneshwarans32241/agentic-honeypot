@@ -41,124 +41,92 @@ export default function Fleet() {
 
   return (
     <div>
-      <section className="flex flex-wrap items-end justify-between gap-4 border-b border-rule px-5 py-5 lg:px-7">
+      <section className="flex flex-wrap items-end justify-between gap-6 px-6 pb-8 pt-10 lg:px-10">
         <div>
-          <p className="eyebrow">Chapter 02 / Decoy fleet</p>
-          <h1 className="headline mt-2 text-[30px] lg:text-[38px]">
-            Five surfaces<span className="text-accent">,</span> five personas
-          </h1>
-          <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-muted">
-            Each decoy is a fully role-played identity with its own objective. Fidelity is the
-            measure of how convincingly it holds cover; yield is how much intelligence it extracts.
+          <p className="text-[11px] text-dim">Decoy fleet</p>
+          <h1 className="headline mt-3 text-[30px] lg:text-[36px]">Five surfaces, five personas</h1>
+          <p className="mt-3 max-w-lg text-[12.5px] leading-relaxed text-muted">
+            Each decoy is a fully role-played identity with its own objective. Fidelity is how
+            convincingly it holds cover; yield is how much intelligence it extracts.
           </p>
         </div>
-        <div className="flex items-stretch border border-rule">
-          <Tabs
-            value={filter}
-            onChange={setFilter}
-            className="px-1"
-            options={[
-              { value: "all", label: "All", count: services.length },
-              { value: "online", label: "Online", count: services.filter((s) => s.status === "online").length },
-            ]}
-          />
-        </div>
+        <Tabs
+          value={filter}
+          onChange={setFilter}
+          options={[
+            { value: "all", label: "All", count: services.length },
+            { value: "online", label: "Online", count: services.filter((s) => s.status === "online").length },
+          ]}
+        />
       </section>
 
-      <section className="grid grid-cols-2 border-b border-rule lg:grid-cols-4">
-        <Stat label="Sessions engaged" value={totals.sessions.toLocaleString()} note="lifetime" />
-        <Stat label="Credentials captured" value={totals.creds} note="decoy only, never live" />
-        <Stat label="Mean fidelity" value={totals.dec} unit="%" note="persona realism" />
-        <Stat label="Mean yield" value={totals.yield} unit="%" note="intel extracted / session" />
+      <section className="grid grid-cols-2 gap-y-6 px-6 lg:grid-cols-4 lg:px-10">
+        <Stat label="Sessions engaged" value={totals.sessions.toLocaleString()} note="lifetime" className="px-0" />
+        <Stat label="Credentials captured" value={totals.creds} note="decoy only" className="px-0 lg:pl-8" />
+        <Stat label="Mean fidelity" value={`${totals.dec}%`} note="persona realism" className="px-0 lg:pl-8" />
+        <Stat label="Mean yield" value={`${totals.yield}%`} note="intel per session" className="px-0 lg:pl-8" />
       </section>
 
-      <section className="grid border-b border-rule md:grid-cols-2 xl:grid-cols-3">
-        {visible.map((svc, i) => {
+      <section className="mt-12 grid gap-x-10 gap-y-10 px-6 md:grid-cols-2 lg:px-10 xl:grid-cols-3">
+        {visible.map((svc) => {
           const related = sessions.filter((s) => s.honeypotId === svc.id);
           const live = related.filter((s) => s.status === "live").length;
           return (
-            <article
-              key={svc.id}
-              className={cn(
-                "border-b border-rule p-4 md:border-r xl:border-r",
-                i % 2 === 1 && "md:border-r-0 xl:border-r",
-                (i + 1) % 3 === 0 && "xl:border-r-0",
-              )}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <Dot tone={svc.status === "online" ? "ok" : svc.status === "degraded" ? "med" : "crit"} />
-                    <h2 className="truncate text-[13px] font-medium text-ink">{svc.name}</h2>
-                  </div>
-                  <p className="tnum mt-0.5 truncate text-[9.5px] text-dim">
-                    {svc.hostname}:{svc.port}
-                  </p>
-                </div>
-                <span className="eyebrow shrink-0">{KIND_LABEL[svc.kind]}</span>
+            <article key={svc.id}>
+              <div className="flex items-center gap-2">
+                <Dot tone={svc.status === "online" ? "ok" : svc.status === "degraded" ? "med" : "crit"} />
+                <h2 className="text-[13px] font-medium text-ink">{svc.name}</h2>
+                <span className="ml-auto text-[10.5px] text-dim">{KIND_LABEL[svc.kind]}</span>
               </div>
-
-              <div className="mt-3 border border-rule bg-surface-2 px-2 py-1.5">
-                <p className="eyebrow text-[8px]">Banner served</p>
-                <p className="tnum mt-0.5 truncate text-[9.5px] text-muted">{svc.banner}</p>
-              </div>
+              <p className="mt-1 text-[10.5px] text-dim">{svc.hostname}:{svc.port}</p>
 
               <div className="mt-3">
-                <p className="eyebrow">Active persona</p>
-                <p className="mt-1 text-[11px] leading-snug text-ink">{svc.persona}</p>
-                <p className="mt-1 text-[10px] leading-relaxed text-dim">{svc.personaObjective}</p>
+                <p className="text-[11px] text-dim">Active persona</p>
+                <p className="mt-1 text-[11.5px] leading-snug text-ink">{svc.persona}</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-dim">{svc.personaObjective}</p>
               </div>
 
               <div className="mt-3 space-y-1.5">
                 <div className="flex items-center gap-2">
-                  <span className="eyebrow w-[46px] shrink-0 text-[8px]">Fidelity</span>
+                  <span className="w-14 shrink-0 text-[10.5px] text-dim">Fidelity</span>
                   <Rule value={svc.deceptionScore} tone="ink" />
-                  <span className="tnum w-6 text-right text-[9.5px] text-ink">{Math.round(svc.deceptionScore)}</span>
+                  <span className="tnum w-6 text-right text-[10.5px] text-ink">{Math.round(svc.deceptionScore)}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="eyebrow w-[46px] shrink-0 text-[8px]">Yield</span>
+                  <span className="w-14 shrink-0 text-[10.5px] text-dim">Yield</span>
                   <Rule value={svc.yield} tone="accent" />
-                  <span className="tnum w-6 text-right text-[9.5px] text-ink">{Math.round(svc.yield)}</span>
+                  <span className="tnum w-6 text-right text-[10.5px] text-ink">{Math.round(svc.yield)}</span>
                 </div>
               </div>
 
-              <div className="mt-3 flex items-end justify-between border-t border-rule pt-2">
-                <div className="space-y-0.5">
-                  <p className="tnum text-[11px] text-ink">
-                    {svc.sessionsEngaged} <span className="text-[9px] text-dim">sessions</span>
-                  </p>
-                  <p className="tnum text-[11px] text-ink">
-                    {svc.credentialsCaptured} <span className="text-[9px] text-dim">creds</span>
-                  </p>
-                </div>
-                <span className="flex items-center gap-1.5">
+              <div className="mt-3 flex items-center gap-3 text-[10.5px] text-dim">
+                <span className="tnum">{svc.sessionsEngaged} sessions</span>
+                <span className="tnum">{svc.credentialsCaptured} creds</span>
+                <span className="ml-auto flex items-center gap-1.5">
                   <Dot tone={live ? "crit" : "dim"} pulse={live > 0} />
-                  <span className="eyebrow">{live ? `${live} live` : "idle"}</span>
+                  {live ? `${live} live` : "idle"}
                 </span>
               </div>
-
-              <Chips values={svc.instrumentedFor} className="mt-2" />
+              <Chips values={svc.instrumentedFor.slice(0, 3)} className="mt-1.5" />
             </article>
           );
         })}
       </section>
 
-      <section className="grid border-b border-rule xl:grid-cols-[1.5fr_1fr]">
-        <div className="border-b border-rule xl:border-b-0 xl:border-r">
-          <Head index="02.1" title="Inbound probe log" meta="every connection against the fleet" right={<span className="tnum text-[9.5px] text-dim">{scans.length} events</span>} />
-          <div className="scroll-thin max-h-[400px] overflow-y-auto">
+      <section className="mt-14 grid gap-x-12 px-6 lg:grid-cols-[1.4fr_1fr] lg:px-10">
+        <div>
+          <Head
+            title="Inbound probe log"
+            meta="Every connection against the fleet."
+            right={<span className="tnum text-[10.5px] text-dim">{scans.length} events</span>}
+            className="px-0"
+          />
+          <div className="scroll-thin max-h-[420px] overflow-y-auto">
             <table className="w-full text-left">
-              <thead className="sticky top-0 z-10 border-b border-rule bg-surface">
+              <thead className="sticky top-0 z-10 border-b border-rule bg-paper">
                 <tr>
-                  {["Source", "ASN", "Target", "Result", "Note", "When"].map((h, i) => (
-                    <th
-                      key={h}
-                      className={cn(
-                        "eyebrow px-3 py-1.5 font-medium",
-                        i === 5 && "text-right",
-                        i === 4 && "hidden md:table-cell",
-                      )}
-                    >
+                  {["Source", "Target", "Result", "When"].map((h, i) => (
+                    <th key={h} className={cn("pb-1.5 text-[10.5px] font-normal text-dim", i === 3 && "text-right")}>
                       {h}
                     </th>
                   ))}
@@ -168,25 +136,18 @@ export default function Fleet() {
                 {scans.map((s) => {
                   const svc = services.find((x) => x.id === s.honeypotId);
                   return (
-                    <tr key={s.id} className="border-b border-rule last:border-0 hover:bg-surface-2">
-                      <td className="px-3 py-1.5">
-                        <span className="tnum text-[10.5px] text-ink">{s.source.ip}</span>
-                        <p className="text-[9px] text-dim">
-                          {s.source.geo.city}, {s.source.geo.countryCode}
-                        </p>
+                    <tr key={s.id} className="hover:bg-surface-2">
+                      <td className="py-1.5">
+                        <span className="tnum text-[11px] text-ink">{s.source.ip}</span>
+                        <span className="ml-2 text-[10px] text-dim">{s.source.geo.city}</span>
                       </td>
-                      <td className="tnum px-3 py-1.5 text-[9.5px] text-muted">{s.source.asn}</td>
-                      <td className="px-3 py-1.5 text-[10px] text-muted">
-                        {svc?.name}
-                        <span className="tnum text-dim">:{s.port}</span>
-                      </td>
-                      <td className="px-3 py-1.5">
+                      <td className="py-1.5 text-[10.5px] text-muted">{svc?.name}</td>
+                      <td className="py-1.5">
                         <Tag tone={s.result === "engaged" ? "accent" : s.result === "rejected" ? "dim" : "med"}>
                           {s.result}
                         </Tag>
                       </td>
-                      <td className="hidden px-3 py-1.5 text-[9.5px] text-dim md:table-cell">{s.note}</td>
-                      <td className="tnum px-3 py-1.5 text-right text-[9px] text-dim">{timeAgo(s.ts)}</td>
+                      <td className="tnum py-1.5 text-right text-[10px] text-dim">{timeAgo(s.ts)}</td>
                     </tr>
                   );
                 })}
@@ -196,58 +157,29 @@ export default function Fleet() {
         </div>
 
         <div>
-          <Head index="02.2" title="Deception guarantees" meta="enforced by guardian" />
-          <div className="px-4 py-3">
-            <ol className="space-y-2.5">
-              {[
-                ["No real exploit", "The agent never confirms a genuine vulnerability or executes attacker payloads."],
-                ["No capability uplift", "Personas refuse working exploit code or credentials to live systems."],
-                ["Scope enforcement", "Allowlisted researchers, crawlers and uptime monitors are never deceived."],
-                ["PII minimisation", "Exports are redacted; only adversary artefacts are retained."],
-                ["Chain of custody", "Every transcript is hash-chained and timestamped for referral."],
-              ].map(([title, body], i) => (
-                <li key={title} className="grid grid-cols-[20px_1fr] gap-2">
-                  <span className="tnum border-t border-ink pt-0.5 text-[9px] text-dim">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <div>
-                    <p className="text-[11px] font-medium text-ink">{title}</p>
-                    <p className="mt-0.5 text-[10px] leading-relaxed text-dim">{body}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <div className="border-t border-rule px-4 py-2.5">
-            <Def k="Sensor sites" v="Chennai / Bengaluru / Singapore / Frankfurt / Ashburn" mono={false} />
+          <Head title="Deception limits" meta="What guardian enforces, in plain terms." className="px-0" />
+          <ol className="space-y-3">
+            {[
+              ["No real exploit", "The agent never confirms a genuine vulnerability or runs attacker payloads."],
+              ["No capability uplift", "Personas refuse working exploit code or credentials to live systems."],
+              ["Scope enforcement", "Allowlisted researchers and crawlers are never deceived."],
+              ["PII minimisation", "Exports are redacted; only adversary artefacts are retained."],
+              ["Chain of custody", "Every transcript is hash-chained and timestamped for referral."],
+            ].map(([title, body], i) => (
+              <li key={title} className="grid grid-cols-[18px_1fr] gap-2">
+                <span className="tnum text-[10px] text-dim">{String(i + 1).padStart(2, "0")}</span>
+                <div>
+                  <p className="text-[11.5px] text-ink">{title}</p>
+                  <p className="mt-0.5 text-[11px] leading-relaxed text-dim">{body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-5 space-y-0">
+            <Def k="Sensor sites" v="Chennai / Singapore / Frankfurt / Ashburn" mono={false} />
             <Def k="Transport" v="TLS 1.3, mTLS telemetry" />
             <Def k="Retention" v="180 days, WORM" mono={false} />
-            <Def k="Coverage" v={`${services.reduce((a, s) => a + s.instrumentedFor.length, 0)} techniques`} />
           </div>
-        </div>
-      </section>
-
-      <section>
-        <Head index="02.3" title="Probe outcome mix" meta="rolling 72h" />
-        <div className="grid grid-cols-3 divide-x divide-rule">
-          {(["engaged", "rejected", "accepted"] as const).map((k) => {
-            const n = scans.filter((s) => s.result === k).length;
-            return (
-              <div key={k} className="px-4 py-3">
-                <p className="eyebrow">{k}</p>
-                <p className="display mt-1.5 text-[26px]">
-                  {n}
-                  <span className="ml-1 text-[10px] font-normal tracking-normal text-dim">
-                    {Math.round((n / Math.max(1, scans.length)) * 100)}%
-                  </span>
-                </p>
-                <Columns
-                  data={Array.from({ length: 16 }, (_, i) => 2 + Math.round(Math.sin(i / 2 + n) * 3 + i / 3))}
-                  className="mt-2 h-8"
-                />
-              </div>
-            );
-          })}
         </div>
       </section>
     </div>

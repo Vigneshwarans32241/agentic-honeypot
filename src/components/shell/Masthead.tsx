@@ -8,16 +8,16 @@ import { useHoneypot } from "@/lib/store";
 import { Dot } from "@/components/ui/primitives";
 
 const NAV = [
-  { href: "/", label: "Overview", n: "01" },
-  { href: "/honeypots", label: "Fleet", n: "02" },
-  { href: "/sessions", label: "Engagements", n: "03" },
-  { href: "/suspects", label: "Dossiers", n: "04" },
-  { href: "/agents", label: "Agents", n: "05" },
-  { href: "/campaigns", label: "Campaigns", n: "06" },
-  { href: "/cases", label: "Cases", n: "07" },
-  { href: "/intel", label: "Intel", n: "08" },
-  { href: "/audit", label: "Audit", n: "09" },
-  { href: "/settings", label: "Controls", n: "10" },
+  { href: "/", label: "Overview" },
+  { href: "/honeypots", label: "Fleet" },
+  { href: "/sessions", label: "Engagements" },
+  { href: "/suspects", label: "Dossiers" },
+  { href: "/agents", label: "Agents" },
+  { href: "/campaigns", label: "Campaigns" },
+  { href: "/cases", label: "Cases" },
+  { href: "/intel", label: "Intel" },
+  { href: "/audit", label: "Audit" },
+  { href: "/settings", label: "Controls" },
 ];
 
 function useTheme() {
@@ -46,98 +46,43 @@ export function Masthead() {
   const paused = useHoneypot((s) => s.settings.paused);
   const togglePause = useHoneypot((s) => s.togglePause);
   const { theme, toggle } = useTheme();
-  const [now, setNow] = useState<number | null>(null);
-
-  useEffect(() => {
-    setNow(Date.now());
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, []);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-rule bg-paper/92 backdrop-blur-[2px]">
-      {/* row 1 — masthead */}
-      <div className="flex items-stretch">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5 border-r border-rule px-4 py-3">
-          <span className="grid size-[22px] place-items-center border border-ink text-[10px] font-medium">
-            H
+    <header className="sticky top-0 z-30 bg-paper/95 backdrop-blur-[3px]">
+      {/* wordmark row */}
+      <div className="flex items-center gap-4 px-6 py-3.5">
+        <Link href="/" className="flex items-baseline gap-2">
+          <span className="text-[13px] font-medium tracking-[-0.01em]">
+            Honeynet<span className="text-accent">/</span>Ops
           </span>
-          <span className="leading-none">
-            <span className="block text-[12.5px] font-medium tracking-[-0.01em]">
-              HONEYNET<span className="text-accent">/</span>OPS
-            </span>
-            <span className="eyebrow mt-1 hidden sm:block">Suspect attribution grid</span>
-          </span>
+          <span className="hidden text-[11px] text-dim sm:block">Suspect attribution grid</span>
         </Link>
 
-        <nav className="scroll-thin hidden items-stretch overflow-x-auto lg:flex">
-          {NAV.map((item) => {
-            const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "group relative flex flex-col justify-center border-r border-rule px-3.5 transition-colors",
-                  active ? "bg-surface-2" : "hover:bg-surface-2/60",
-                )}
-              >
-                <span className="tnum text-[8.5px] leading-none text-dim">{item.n}</span>
-                <span
-                  className={cn(
-                    "mt-1 text-[11.5px] leading-none",
-                    active ? "font-medium text-ink" : "text-muted group-hover:text-ink",
-                  )}
-                >
-                  {item.label}
-                </span>
-                {active ? <span className="absolute inset-x-0 -bottom-px h-[2px] bg-accent" /> : null}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="ml-auto flex items-center gap-3 px-4">
-          <div className="hidden items-center gap-4 md:flex">
-            <span className="flex items-center gap-1.5">
-              <Dot tone={paused ? "med" : "ok"} pulse={!paused} />
-              <span className="eyebrow">{paused ? "Held" : "Live"}</span>
-              <span className="tnum text-[10.5px] text-ink">{live}</span>
+        <div className="ml-auto flex items-center gap-4">
+          <span className="hidden items-center gap-1.5 sm:flex">
+            <Dot tone={paused ? "med" : "ok"} pulse={!paused} />
+            <span className="text-[11px] text-dim">
+              {paused ? "Held" : "Live"} · {live}
             </span>
-            <span className="h-4 w-px bg-rule" />
-            <span className="tnum hidden text-[10.5px] text-muted lg:block">
-              {now
-                ? new Date(now).toLocaleTimeString("en-GB", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                    second: "2-digit",
-                    timeZone: "UTC",
-                  })
-                : "--:--:--"}{" "}
-              <span className="eyebrow">UTC</span>
-            </span>
-          </div>
-
-          <div className="flex items-stretch border border-rule">
-            <button
-              onClick={togglePause}
-              className="border-r border-rule px-2 py-1 text-[9.5px] font-medium uppercase tracking-[0.08em] text-muted transition-colors hover:bg-surface-2 hover:text-ink"
-            >
-              {paused ? "Resume" : "Hold"}
-            </button>
-            <button
-              onClick={toggle}
-              className="px-2 py-1 text-[9.5px] font-medium uppercase tracking-[0.08em] text-muted transition-colors hover:bg-surface-2 hover:text-ink"
-              aria-label="Toggle colour register"
-            >
-              {theme === "light" ? "Dusk" : "Day"}
-            </button>
-          </div>
+          </span>
+          <button
+            onClick={togglePause}
+            className="text-[11px] text-dim transition-colors hover:text-ink"
+          >
+            {paused ? "Resume" : "Hold"}
+          </button>
+          <button
+            onClick={toggle}
+            className="text-[11px] text-dim transition-colors hover:text-ink"
+            aria-label="Toggle colour register"
+          >
+            {theme === "light" ? "Dusk" : "Day"}
+          </button>
         </div>
       </div>
 
-      {/* row 2 — mobile nav */}
-      <nav className="scroll-thin flex items-stretch overflow-x-auto border-t border-rule lg:hidden">
+      {/* nav row */}
+      <nav className="scroll-thin flex items-stretch gap-1 overflow-x-auto border-b border-rule px-5">
         {NAV.map((item) => {
           const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
           return (
@@ -145,12 +90,12 @@ export function Masthead() {
               key={item.href}
               href={item.href}
               className={cn(
-                "relative shrink-0 border-r border-rule px-3 py-1.5 text-[10.5px]",
-                active ? "bg-surface-2 font-medium text-ink" : "text-muted",
+                "relative shrink-0 px-2.5 pb-2 pt-1 text-[12px] transition-colors",
+                active ? "text-ink" : "text-dim hover:text-muted",
               )}
             >
               {item.label}
-              {active ? <span className="absolute inset-x-0 -bottom-px h-[2px] bg-accent" /> : null}
+              {active ? <span className="absolute inset-x-2 -bottom-px h-[1.5px] bg-accent" /> : null}
             </Link>
           );
         })}
@@ -159,36 +104,21 @@ export function Masthead() {
   );
 }
 
-/** The wire: a ruled band of live intel headlines. */
+/** A single calm line of context — replaces the old scrolling wire. */
 export function Wire() {
   const events = useHoneypot((s) => s.events);
-  const items = events.slice(0, 10);
-  if (!items.length) return null;
-  const doubled = [...items, ...items];
+  const events24 = events.slice(0, 1);
+  const e = events24[0];
+  if (!e) return null;
   return (
-    <div className="relative flex items-stretch overflow-hidden border-b border-rule bg-surface">
-      <span className="z-10 flex shrink-0 items-center gap-1.5 border-r border-rule bg-surface px-3 py-1">
-        <Dot tone="accent" pulse />
-        <span className="eyebrow text-ink">Wire</span>
+    <div className="flex items-center gap-2 border-b border-rule px-6 py-1.5">
+      <Dot tone={e.level === "alert" ? "crit" : e.level === "warn" ? "med" : "ok"} />
+      <span className="text-[11px] text-dim">
+        <span className="text-ink">{e.actor}</span> — {e.text}
       </span>
-      <div className="relative flex-1 overflow-hidden py-1">
-        <div className="wire flex w-max items-center whitespace-nowrap">
-          {doubled.map((e, i) => (
-            <span key={`${e.id}-${i}`} className="flex items-center gap-2 px-4 text-[10.5px]">
-              <span className="tnum text-dim">
-                {new Date(e.ts).toLocaleTimeString("en-GB", {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  timeZone: "UTC",
-                })}
-              </span>
-              <span className="font-medium uppercase tracking-[0.06em] text-ink">{e.actor}</span>
-              <span className="text-muted">{e.text}</span>
-              <span className="text-rule-strong">/</span>
-            </span>
-          ))}
-        </div>
-      </div>
+      <span className="tnum ml-auto hidden shrink-0 text-[10px] text-dim sm:block">
+        {new Date(e.ts).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} UTC
+      </span>
     </div>
   );
 }

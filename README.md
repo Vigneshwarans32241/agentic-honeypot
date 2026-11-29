@@ -90,12 +90,25 @@ In the UI, each agent exposes its **live reasoning trace**, autonomy level and a
 | Type | One grotesque (Geist) + one mono (Geist Mono) for numerals | Hierarchy from size and weight, never colour |
 | Colour | Paper/ink neutrals + one accent `#FF4F00` | Accent marks action and one callout per viewport |
 | Severity | Oxide pigments (crimson → clay → ochre → slate-sage) | Survives monochrome exports and colour-blind review |
-| Density | Ledger rows, marginalia, index numbering (`04.3`) | Built for analysts who live in tables |
+| Density | Generous grouping, no rule on every row | A hairline between every row is a mesh, not a hierarchy |
+| Labels | Plain sentence-case text; mono reserved for numerals | Micro-labels everywhere flatten the page |
 | Motion | 90ms colour transitions, one pulsing ink dot | Calm realtime; disabled under `prefers-reduced-motion` |
 | Modes | Light + dusk, resolved before first paint | No flash, respects `prefers-color-scheme` |
 
 Tokens live in `src/app/globals.css`; the primitives in `src/components/ui/primitives.tsx`
-(`Head`, `Stat`, `Figure`, `Rule`, `Chips`, `Tabs`, `Def`) are the whole vocabulary.
+(`Head`, `Stat`, `Figure`, `Rule`, `Chips`, `Tabs`, `Def`, `Page`, `Hero`) are the whole
+vocabulary.
+
+**Restraint rules** — the discipline that keeps it quiet:
+
+1. **One idea per band.** A section gets one heading and one job; no competing charts beside it.
+2. **Whitespace before rules.** Separate groups with space; use a hairline only where two things
+   would otherwise collide. Section bands get a rule; individual rows do not.
+3. **No index numbers.** Chapter numerals on every section are decoration, not navigation.
+4. **Labels are prose, not capsules.** Sentence case at 11px reads better than 9px uppercase
+   tracked mono. Mono is for numerals you scan in a column.
+5. **One accent moment per viewport.** If the accent appears three times, it means nothing.
+6. **Colour never carries meaning alone.** Severity always has a text label beside the pigment.
 
 ### Interactive highlights
 

@@ -38,13 +38,13 @@ function Inner() {
 
   return (
     <div>
-      <section className="flex flex-wrap items-end justify-between gap-4 border-b border-rule px-5 py-5 lg:px-7">
+      <section className="flex flex-wrap items-end justify-between gap-6 px-6 pb-8 pt-10 lg:px-10">
         <div>
-          <p className="eyebrow">Chapter 03 / Engagements</p>
-          <h1 className="headline mt-2 text-[30px] lg:text-[38px]">
+          <p className="text-[11px] text-dim">Engagements</p>
+          <h1 className="headline mt-3 text-[30px] lg:text-[36px]">
             The conversation<span className="text-accent">,</span> as it happens
           </h1>
-          <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-muted">
+          <p className="mt-3 max-w-lg text-[12.5px] leading-relaxed text-muted">
             Read the transcript while the deception agent holds cover. Every adversary line is
             scored for detections the moment it lands; you may inject the next turn to test the persona.
           </p>
@@ -63,18 +63,19 @@ function Inner() {
         </div>
       </section>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-rule bg-surface px-5 py-1.5">
-        <span className="flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-y border-rule px-6 py-2 lg:px-10">
+        <span className="flex items-center gap-1.5 text-[10.5px] text-dim">
           <Dot tone="ok" pulse />
-          <span className="eyebrow">guardian review on</span>
+          Guardian review on
         </span>
-        <span className="text-[9.5px] text-dim">
+        <span className="text-[11px] text-dim">
           Injected messages are attributed to the current analyst and appended to the audit trail.
         </span>
-        <span className="tnum ml-auto text-[9px] text-dim">read-only adversary simulation</span>
       </div>
 
-      <EngagementConsole sessions={filtered} />
+      <div className="px-6 lg:px-10">
+        <EngagementConsole sessions={filtered} />
+      </div>
     </div>
   );
 }

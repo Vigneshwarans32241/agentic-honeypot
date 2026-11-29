@@ -69,13 +69,13 @@ export default function Cases() {
 
   return (
     <div>
-      <section className="flex flex-wrap items-end justify-between gap-4 border-b border-rule px-5 py-5 lg:px-7">
+      <section className="flex flex-wrap items-end justify-between gap-6 px-6 pb-8 pt-10 lg:px-10">
         <div>
-          <p className="eyebrow">Chapter 07 / Caseload</p>
-          <h1 className="headline mt-2 text-[30px] lg:text-[38px]">
+          <p className="text-[11px] text-dim">Caseload</p>
+          <h1 className="headline mt-3 text-[30px] lg:text-[36px]">
             Referral packages
           </h1>
-          <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-muted">
+          <p className="mt-3 max-w-lg text-[12.5px] leading-relaxed text-muted">
             Each dossier above the confidence threshold can be sealed into an evidentiary package:
             subject artefacts, integrity hashes and a disclosure posture for the receiving authority.
           </p>
@@ -115,14 +115,14 @@ export default function Cases() {
                     )}
                   >
                     <div className="flex items-center gap-2">
-                      <span className="tnum text-[9.5px] text-dim">{c.id}</span>
+                      <span className="tnum text-[10.5px] text-dim">{c.id}</span>
                       <Tag tone={STATUS_TONE[c.status]} className="ml-auto">{c.status}</Tag>
                     </div>
                     <p className="mt-1 truncate text-[11.5px] font-medium text-ink">{p?.callsign ?? "Unknown"}</p>
-                    <p className="truncate text-[9.5px] text-dim">{c.jurisdiction}</p>
+                    <p className="truncate text-[10.5px] text-dim">{c.jurisdiction}</p>
                     <div className="mt-1 flex items-center justify-between">
-                      <span className="tnum text-[9px] text-dim">{c.evidenceCount} artefacts</span>
-                      <span className="tnum text-[9px] text-dim">{timeAgo(c.updatedAt)}</span>
+                      <span className="tnum text-[10px] text-dim">{c.evidenceCount} artefacts</span>
+                      <span className="tnum text-[10px] text-dim">{timeAgo(c.updatedAt)}</span>
                     </div>
                   </button>
                 );
@@ -135,11 +135,11 @@ export default function Cases() {
 
         {active && profile ? (
           <div className="min-w-0">
-            <section className="border-b border-rule px-5 py-4">
+            <section className="border-b border-rule px-6 py-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="tnum text-[9.5px] text-dim">{active.id}</span>
+                    <span className="tnum text-[10.5px] text-dim">{active.id}</span>
                     <Tag tone={STATUS_TONE[active.status]}>{active.status}</Tag>
                   </div>
                   <h2 className="headline mt-1.5 text-[22px]">{profile.callsign}</h2>
@@ -165,17 +165,17 @@ export default function Cases() {
             </section>
 
             <section className="border-b border-rule">
-              <Head index="07.1" title="Assessment summary" meta="as it will be transmitted" />
-              <div className="px-5 py-3">
+              <Head title="Assessment summary" meta="as it will be transmitted" />
+              <div className="px-6 py-3">
                 <p className="text-[12px] leading-[1.75] text-ink">{active.summary}</p>
               </div>
-              <div className="flex flex-wrap items-center gap-2 border-t border-rule px-5 py-2">
-                <span className="eyebrow">Set status</span>
+              <div className="flex flex-wrap items-center gap-2 border-t border-rule px-6 py-2">
+                <span className="text-[10.5px] text-dim">Set status</span>
                 {(["draft", "under-review", "referred", "closed"] as const).map((s) => (
                   <button
                     key={s}
                     className={cn(
-                      "border px-1.5 py-0.5 text-[9px] uppercase tracking-[0.06em] transition-colors",
+                      "border px-1.5 py-0.5 text-[10px] uppercase tracking-[0.06em] transition-colors",
                       active.status === s
                         ? "border-accent bg-accent/10 text-accent"
                         : "border-rule text-dim hover:border-ink hover:text-ink",
@@ -184,7 +184,7 @@ export default function Cases() {
                     {s}
                   </button>
                 ))}
-                <Link href={`/suspects?id=${profile.id}`} className="eyebrow ml-auto text-accent">
+                <Link href={`/suspects?id=${profile.id}`} className="text-[10.5px] ml-auto text-accent">
                   Full dossier
                 </Link>
               </div>
@@ -192,7 +192,7 @@ export default function Cases() {
 
             <section className="grid lg:grid-cols-2">
               <div className="border-b border-rule lg:border-b-0 lg:border-r">
-                <Head index="07.2" title="Evidence manifest" meta="sealed, hashed" />
+                <Head title="Evidence manifest" meta="sealed, hashed" />
                 <table className="w-full">
                   <tbody>
                     {[
@@ -205,14 +205,14 @@ export default function Cases() {
                       ["Agent decision log", "JSONL", 22],
                     ].map(([name, fmt, count], i) => (
                       <tr key={name as string} className="border-b border-rule last:border-0">
-                        <td className="tnum w-7 px-3.5 py-1.5 align-top text-[9px] text-dim">
+                        <td className="tnum w-7 px-3.5 py-1.5 align-top text-[10px] text-dim">
                           {String(i + 1).padStart(2, "0")}
                         </td>
                         <td className="py-1.5">
                           <p className="text-[10.5px] text-ink">{name}</p>
-                          <p className="tnum text-[9px] text-dim">{count} items · {fmt}</p>
+                          <p className="tnum text-[10px] text-dim">{count} items · {fmt}</p>
                         </td>
-                        <td className="tnum w-16 px-3.5 py-1.5 text-right align-top text-[9px] text-ok">sealed</td>
+                        <td className="tnum w-16 px-3.5 py-1.5 text-right align-top text-[10px] text-ok">sealed</td>
                       </tr>
                     ))}
                   </tbody>
@@ -220,8 +220,8 @@ export default function Cases() {
               </div>
 
               <div>
-                <Head index="07.3" title="Legal & handling" meta="chain of custody" />
-                <div className="px-5 py-3">
+                <Head title="Legal & handling" meta="chain of custody" />
+                <div className="px-6 py-3">
                   {[
                     ["Disclosure basis", "Evidence gathered via authorised deception infrastructure; no coercion, no privilege breach."],
                     ["Chain of custody", "Append-only log, per-record SHA-256, 60s anchors."],
@@ -235,7 +235,7 @@ export default function Cases() {
                   ))}
                   <div className="mt-2 flex items-center gap-2 border-t border-ink pt-2">
                     <Dot tone="ok" />
-                    <span className="eyebrow">Guardian sign-off recorded</span>
+                    <span className="text-[10.5px] text-dim">Guardian sign-off recorded</span>
                     <Rule value={100} tone="ok" className="ml-auto w-16" />
                   </div>
                 </div>

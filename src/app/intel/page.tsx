@@ -53,13 +53,13 @@ export default function Intel() {
 
   return (
     <div>
-      <section className="flex flex-wrap items-end justify-between gap-4 border-b border-rule px-5 py-5 lg:px-7">
+      <section className="flex flex-wrap items-end justify-between gap-6 px-6 pb-8 pt-10 lg:px-10">
         <div>
-          <p className="eyebrow">Chapter 08 / Threat intelligence</p>
-          <h1 className="headline mt-2 text-[30px] lg:text-[38px]">
+          <p className="text-[11px] text-dim">Threat intelligence</p>
+          <h1 className="headline mt-3 text-[30px] lg:text-[36px]">
             Infrastructure is the tell
           </h1>
-          <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-muted">
+          <p className="mt-3 max-w-lg text-[12.5px] leading-relaxed text-muted">
             Adversaries rotate personas faster than they rotate hosting. Correlation leans on ASN
             ownership, abuse history, wallet reuse and technique overlap.
           </p>
@@ -73,7 +73,7 @@ export default function Intel() {
 
       <section className="grid border-b border-rule xl:grid-cols-[1.6fr_1fr]">
         <div className="border-b border-rule xl:border-b-0 xl:border-r">
-          <Head index="08.1" title="Egress atlas" meta="density by city" />
+          <Head title="Egress atlas" meta="density by city" />
           <div className="px-4 pb-3 pt-2">
             <WorldMap threats={world} limit={40} />
           </div>
@@ -81,7 +81,7 @@ export default function Intel() {
             {world.slice(0, 3).map((w, i) => (
               <div key={w.id} className={cn("px-3.5 py-2", i > 0 && "border-l border-rule")}>
                 <p className="truncate text-[11px] text-ink">{w.city}</p>
-                <p className="text-[9px] text-dim">{w.country}</p>
+                <p className="text-[10px] text-dim">{w.country}</p>
                 <p className="tnum mt-1 text-[10px] text-ink">{w.sessions} sess.</p>
               </div>
             ))}
@@ -89,17 +89,17 @@ export default function Intel() {
         </div>
 
         <div>
-          <Head index="08.2" title="Enrichment wire" meta="sentry output" right={<span className="flex items-center gap-1.5"><Dot tone="accent" pulse /><span className="eyebrow">live</span></span>} />
+          <Head title="Enrichment wire" meta="sentry output" right={<span className="flex items-center gap-1.5"><Dot tone="accent" pulse /><span className="text-[10.5px] text-dim">live</span></span>} />
           <div className="scroll-thin max-h-[420px] overflow-y-auto">
             {feed.map((f) => (
               <div key={f.id} className="border-b border-rule px-3.5 py-2 last:border-0">
                 <div className="flex items-center gap-2">
-                  <span className={cn("eyebrow", TONE_CLASS[SEV_TONE[f.severity]])}>{f.severity}</span>
-                  <span className="tnum truncate text-[9px] text-dim">{f.source}</span>
-                  <span className="tnum ml-auto shrink-0 text-[8.5px] text-dim/80">{timeAgo(f.ts)}</span>
+                  <span className={cn("text-[10.5px]", TONE_CLASS[SEV_TONE[f.severity]])}>{f.severity}</span>
+                  <span className="tnum truncate text-[10px] text-dim">{f.source}</span>
+                  <span className="tnum ml-auto shrink-0 text-[10px] text-dim/80">{timeAgo(f.ts)}</span>
                 </div>
                 <p className="mt-0.5 text-[11px] leading-snug text-ink">{f.headline}</p>
-                <p className="mt-0.5 text-[9.5px] leading-snug text-dim">{f.detail}</p>
+                <p className="mt-0.5 text-[10.5px] leading-snug text-dim">{f.detail}</p>
               </div>
             ))}
           </div>
@@ -108,18 +108,18 @@ export default function Intel() {
 
       <section className="grid border-b border-rule lg:grid-cols-3">
         <div className="border-b border-rule lg:border-b-0 lg:border-r">
-          <Head index="08.3" title="Hostile infrastructure" meta="ASN by engagement count" />
+          <Head title="Hostile infrastructure" meta="ASN by engagement count" />
           <table className="w-full">
             <tbody>
               {infra.map((i) => (
                 <tr key={i.asn} className="border-b border-rule last:border-0">
-                  <td className="tnum w-8 px-3.5 py-1.5 align-top text-[9.5px] text-ink">{i.hits}</td>
+                  <td className="tnum w-8 px-3.5 py-1.5 align-top text-[10.5px] text-ink">{i.hits}</td>
                   <td className="py-1.5">
                     <p className="truncate text-[10.5px] text-ink">{i.org}</p>
-                    <p className="tnum truncate text-[9px] text-dim">{i.asn} · {i.city}</p>
+                    <p className="tnum truncate text-[10px] text-dim">{i.asn} · {i.city}</p>
                   </td>
                   <td className="w-20 px-3.5 py-1.5 text-right align-top">
-                    <span className={cn("eyebrow", i.hosting ? "text-med" : "text-dim")}>
+                    <span className={cn("text-[10.5px]", i.hosting ? "text-med" : "text-dim")}>
                       {i.hosting ? "hosting" : "resi."}
                     </span>
                   </td>
@@ -130,28 +130,28 @@ export default function Intel() {
         </div>
 
         <div className="border-b border-rule lg:border-b-0 lg:border-r">
-          <Head index="08.4" title="MITRE coverage" meta="observed technique frequency" />
+          <Head title="MITRE coverage" meta="observed technique frequency" />
           <div className="px-3.5 py-2">
             {mitre.slice(0, 13).map(([t, n]) => (
               <div key={t} className="mb-1 flex items-center gap-2">
-                <span className="tnum w-[54px] shrink-0 text-[9px] text-accent">{t}</span>
+                <span className="tnum w-[54px] shrink-0 text-[10px] text-accent">{t}</span>
                 <Rule value={(n / (mitre[0]?.[1] ?? 1)) * 100} tone="ink" />
-                <span className="tnum w-4 text-right text-[9px] text-dim">{n}</span>
+                <span className="tnum w-4 text-right text-[10px] text-dim">{n}</span>
               </div>
             ))}
           </div>
         </div>
 
         <div>
-          <Head index="08.5" title="Crypto-crime watchlist" meta="wallet pivots" />
+          <Head title="Crypto-crime watchlist" meta="wallet pivots" />
           {wallets.length ? (
-            <div className="divide-y divide-rule">
+            <div className="">
               {wallets.map((w, i) => (
                 <div key={`${w.w}-${i}`} className="px-3.5 py-2">
-                  <p className="tnum truncate text-[9px] text-accent">{w.w}</p>
+                  <p className="tnum truncate text-[10px] text-accent">{w.w}</p>
                   <div className="mt-0.5 flex items-center justify-between">
                     <span className="text-[10px] text-muted">{w.p.callsign}</span>
-                    <span className="tnum text-[9.5px] text-ink">{w.v ? `$${w.v.toLocaleString()}` : "—"}</span>
+                    <span className="tnum text-[10.5px] text-ink">{w.v ? `$${w.v.toLocaleString()}` : "—"}</span>
                   </div>
                 </div>
               ))}
@@ -168,7 +168,7 @@ export default function Intel() {
       </section>
 
       <section>
-        <Head index="08.6" title="Archetype distribution" meta="actor classes on the grid" />
+        <Head title="Archetype distribution" meta="actor classes on the grid" />
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
           {archetypes.map(([k, v], i) => (
             <div key={k} className={cn("border-b border-rule px-3.5 py-2.5 md:border-r", i % 6 === 5 && "xl:border-r-0")}>
@@ -183,10 +183,10 @@ export default function Intel() {
         </div>
       </section>
 
-      <footer className="flex flex-wrap items-center gap-3 border-t border-rule px-5 py-2.5">
+      <footer className="flex flex-wrap items-center gap-3 border-t border-rule px-6 py-2.5">
         <Tag tone="dim">stix 2.1</Tag>
         <Tag tone="dim">taxii push</Tag>
-        <span className="text-[9.5px] text-dim">
+        <span className="text-[10.5px] text-dim">
           Enrichment is synthetic in this build; wire a real feed in <span className="tnum">SENTRY</span>.
         </span>
       </footer>

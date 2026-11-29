@@ -28,8 +28,8 @@ export function Toaster() {
   return (
     <div className="fixed bottom-0 right-0 z-50 flex w-[352px] max-w-[calc(100vw-1rem)] flex-col border-t border-l border-rule bg-surface">
       <div className="flex items-center justify-between border-b border-rule px-3 py-1.5">
-        <span className="eyebrow">Dispatches</span>
-        <span className="tnum text-[9.5px] text-dim">{toasts.length} pending</span>
+        <span className="text-[10.5px] text-dim">Dispatches</span>
+        <span className="tnum text-[10.5px] text-dim">{toasts.length} pending</span>
       </div>
       {toasts.map((t) => {
         const tone = TONE[t.level] ?? TONE.info;

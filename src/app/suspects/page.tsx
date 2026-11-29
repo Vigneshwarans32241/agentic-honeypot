@@ -54,13 +54,13 @@ function Inner() {
 
   return (
     <div>
-      <section className="flex flex-wrap items-end justify-between gap-4 border-b border-rule px-5 py-5 lg:px-7">
+      <section className="flex flex-wrap items-end justify-between gap-6 px-6 pb-8 pt-10 lg:px-10">
         <div>
-          <p className="eyebrow">Chapter 04 / Dossiers</p>
-          <h1 className="headline mt-2 text-[30px] lg:text-[38px]">
+          <p className="text-[11px] text-dim">Dossiers</p>
+          <h1 className="headline mt-3 text-[30px] lg:text-[36px]">
             Who is on the other end
           </h1>
-          <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-muted">
+          <p className="mt-3 max-w-lg text-[12.5px] leading-relaxed text-muted">
             Sessions are clustered into persistent human operators. Confidence is decomposed so an
             investigator can audit every reason the link was made — never a single opaque score.
           </p>
@@ -85,20 +85,20 @@ function Inner() {
               />
             </div>
             <div className="mt-2 flex items-center gap-3">
-              <span className="eyebrow">Sort</span>
+              <span className="text-[10.5px] text-dim">Sort</span>
               {(["threat", "confidence", "recent"] as const).map((s) => (
                 <button
                   key={s}
                   onClick={() => setSort(s)}
                   className={cn(
-                    "text-[9.5px] uppercase tracking-[0.06em] transition-colors",
+                    "text-[10.5px] uppercase tracking-[0.06em] transition-colors",
                     sort === s ? "border-b border-accent text-ink" : "text-dim hover:text-muted",
                   )}
                 >
                   {s}
                 </button>
               ))}
-              <span className="tnum ml-auto text-[9px] text-dim">{list.length}</span>
+              <span className="tnum ml-auto text-[10px] text-dim">{list.length}</span>
             </div>
           </div>
           <div className="scroll-thin max-h-[720px] overflow-y-auto">
@@ -146,20 +146,20 @@ function Dossier({ profile }: { profile: SuspectProfile }) {
   return (
     <div className="min-w-0">
       {/* subject header */}
-      <section className="border-b border-rule px-5 py-4">
+      <section className="px-6 pb-6 pt-8 lg:px-10">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="tnum text-[9.5px] text-dim">{profile.id}</span>
-              <span className={cn("eyebrow", TONE_CLASS[SEV_TONE[profile.severity]])}>
+              <span className="tnum text-[10.5px] text-dim">{profile.id}</span>
+              <span className={cn("text-[10.5px]", TONE_CLASS[SEV_TONE[profile.severity]])}>
                 {profile.severity}
               </span>
               <Tag tone={profile.status === "referred" ? "ok" : profile.status === "monitoring" ? "med" : "info"}>
                 {profile.status}
               </Tag>
             </div>
-            <h2 className="display mt-2 text-[34px] lg:text-[42px]">{profile.callsign}</h2>
-            <p className="mt-1.5 text-[11.5px] text-muted">
+            <h2 className="headline mt-3 text-[30px] lg:text-[36px]">{profile.callsign}</h2>
+            <p className="mt-2 text-[12px] text-muted">
               {ARCHETYPE_LABEL[profile.archetype]}
               <span className="px-1.5 text-rule-strong">/</span>
               {INTENT_LABEL[profile.intent]}
@@ -169,9 +169,9 @@ function Dossier({ profile }: { profile: SuspectProfile }) {
               {profile.sessionIds.length} linked sessions
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="eyebrow">Known as</span>
+              <span className="text-[10.5px] text-dim">Known as</span>
               {profile.aliases.map((a) => (
-                <span key={a} className="tnum border-l-2 border-accent pl-1.5 text-[10px] text-ink">
+                <span key={a} className="tnum text-[10.5px] text-ink">
                   {a}
                 </span>
               ))}
@@ -179,13 +179,13 @@ function Dossier({ profile }: { profile: SuspectProfile }) {
           </div>
           <div className="flex items-center gap-4">
             <div className="text-right">
-              <p className="eyebrow">Attribution</p>
-              <p className="display mt-1 text-[38px] text-ink">{profile.confidence}<span className="text-[14px] font-normal tracking-normal text-dim">%</span></p>
+              <p className="text-[10.5px] text-dim">Attribution</p>
+              <p className="display mt-1 text-[34px] text-ink">{profile.confidence}<span className="text-[14px] font-normal tracking-normal text-dim">%</span></p>
             </div>
-            <div className="h-12 w-px bg-rule" />
+            <div className="h-10 w-px bg-rule" />
             <div className="text-right">
-              <p className="eyebrow">Threat</p>
-              <p className={cn("display mt-1 text-[38px]", TONE_CLASS[SEV_TONE[profile.severity]])}>{profile.threatScore}</p>
+              <p className="text-[10.5px] text-dim">Threat</p>
+              <p className={cn("display mt-1 text-[34px]", TONE_CLASS[SEV_TONE[profile.severity]])}>{profile.threatScore}</p>
             </div>
             <Btn tone={hasCase ? "ghost" : "accent"} onClick={() => createCase(profile.id)} disabled={hasCase}>
               {hasCase ? "Case open" : "Open case"}
@@ -195,33 +195,33 @@ function Dossier({ profile }: { profile: SuspectProfile }) {
       </section>
 
       {/* provenance ledger */}
-      <section className="grid grid-cols-2 divide-rule border-b border-rule sm:grid-cols-4">
+      <section className="grid grid-cols-2 gap-y-3 border-y border-rule px-6 py-3 sm:grid-cols-4 lg:px-10">
         {[
           ["Estimated origin", profile.estimatedOrigin],
           ["Timezone lean", profile.estimatedTimezone],
           ["First seen", dateTime(profile.firstSeen)],
           ["Last seen", timeAgo(profile.lastSeen)],
         ].map(([l, v], i) => (
-          <div key={l} className={cn("px-5 py-2.5", i > 0 && "border-l border-rule")}>
-            <p className="eyebrow">{l}</p>
-            <p className="mt-1 truncate text-[11px] text-ink">{v}</p>
+          <div key={l}>
+            <p className="text-[10.5px] text-dim">{l}</p>
+            <p className="mt-0.5 truncate text-[11.5px] text-ink">{v}</p>
           </div>
         ))}
       </section>
 
-      <div className="grid border-b border-rule lg:grid-cols-2">
+      <div className="grid gap-x-12 px-6 lg:grid-cols-2 lg:px-10">
         {/* assessment */}
-        <section className="border-b border-rule lg:border-b-0 lg:border-r">
-          <Head index="04.1" title="Behavioural assessment" meta="profiler narrative" />
-          <div className="px-5 py-3">
+        <section>
+          <Head title="Behavioural assessment" meta="Profiler narrative." className="px-0" />
+          <div>
             <p className="text-[12px] leading-[1.7] text-ink">{profile.narrative}</p>
             <div className="mt-4 space-y-0">
               {profile.behaviouralTraits.map((t, i) => (
-                <div key={t.trait} className="grid grid-cols-[22px_1fr_auto] items-baseline gap-2 border-t border-rule py-2">
-                  <span className="tnum text-[9px] text-dim">{String(i + 1).padStart(2, "0")}</span>
+                <div key={t.trait} className="grid grid-cols-[22px_1fr_auto] items-baseline gap-2 py-2">
+                  <span className="tnum text-[10px] text-dim">{String(i + 1).padStart(2, "0")}</span>
                   <div>
                     <p className="text-[11px] font-medium text-ink">{t.trait}</p>
-                    <p className="mt-0.5 text-[9.5px] leading-snug text-dim">{t.evidence}</p>
+                    <p className="mt-0.5 text-[10.5px] leading-snug text-dim">{t.evidence}</p>
                   </div>
                   <span
                     className={cn(
@@ -239,15 +239,15 @@ function Dossier({ profile }: { profile: SuspectProfile }) {
 
         {/* confidence decomposition */}
         <section>
-          <Head index="04.2" title="Confidence decomposition" meta="every signal, weighted" />
-          <div className="px-5 py-3">
+          <Head title="Confidence decomposition" meta="Every signal, weighted." className="px-0" />
+          <div>
             <table className="w-full">
               <tbody>
                 {profile.confidenceFactors.map((f) => (
-                  <tr key={f.label} className="border-b border-rule">
-                    <td className="w-full py-1.5 pr-3">
+                  <tr key={f.label}>
+                    <td className="w-full py-2 pr-3">
                       <p className="text-[10.5px] text-ink">{f.label}</p>
-                      <p className="mt-0.5 text-[9px] leading-snug text-dim">{f.detail}</p>
+                      <p className="mt-0.5 text-[10px] leading-snug text-dim">{f.detail}</p>
                       <Rule value={f.weight * 4} tone="ink" className="mt-1" />
                     </td>
                     <td className="tnum w-8 py-1.5 text-right align-top text-[11px] text-ink">
@@ -257,11 +257,11 @@ function Dossier({ profile }: { profile: SuspectProfile }) {
                 ))}
               </tbody>
             </table>
-            <div className="flex items-baseline justify-between border-t-2 border-ink pt-2">
-              <span className="eyebrow">Combined confidence</span>
+            <div className="flex items-baseline justify-between border-t border-ink pt-2.5">
+              <span className="text-[10.5px] text-dim">Combined confidence</span>
               <span className="display text-[24px]">{profile.confidence}<span className="text-[11px] font-normal tracking-normal text-dim">%</span></span>
             </div>
-            <p className="mt-2 text-[9.5px] leading-relaxed text-dim">
+            <p className="mt-2 text-[10.5px] leading-relaxed text-dim">
               An assessment, not a verdict. Confidence above 80% is the referral threshold; below
               50% the operator is reported as unattributed.
             </p>
@@ -269,11 +269,11 @@ function Dossier({ profile }: { profile: SuspectProfile }) {
         </section>
       </div>
 
-      <div className="grid border-b border-rule lg:grid-cols-3">
+      <div className="mt-4 grid gap-x-12 gap-y-8 border-t border-rule px-6 pt-8 lg:grid-cols-3 lg:px-10">
         {/* fingerprint */}
-        <section className="border-b border-rule lg:border-b-0 lg:border-r">
-          <Head index="04.3" title="Technical fingerprint" meta="correlation pivots" />
-          <div className="px-5 py-2">
+        <section>
+          <Head title="Technical fingerprint" meta="Correlation pivots." className="px-0" />
+          <div>
             <Def k="Tool hash" v={profile.fingerprint.toolHash} />
             <Def k="Anonymiser" v={profile.fingerprint.anonymizer} mono={false} />
             <Def k="Locale" v={profile.fingerprint.localeFingerprint} />
@@ -289,14 +289,14 @@ function Dossier({ profile }: { profile: SuspectProfile }) {
         </section>
 
         {/* activity */}
-        <section className="border-b border-rule lg:border-b-0 lg:border-r">
-          <Head index="04.4" title="Activity profile" meta="UTC hours" />
-          <div className="px-5 py-3">
+        <section>
+          <Head title="Activity profile" meta="UTC hours." className="px-0" />
+          <div>
             <Columns data={activity} className="h-20" highlightIndex={peak.map((p) => p.i)} />
             <div className="mt-1 flex justify-between border-t border-rule pt-1">
-              <span className="eyebrow">00</span>
-              <span className="eyebrow">12</span>
-              <span className="eyebrow">23</span>
+              <span className="text-[10.5px] text-dim">00</span>
+              <span className="text-[10.5px] text-dim">12</span>
+              <span className="text-[10.5px] text-dim">23</span>
             </div>
             <p className="mt-2 text-[10px] leading-relaxed text-dim">
               Peak activity at{" "}
@@ -305,27 +305,27 @@ function Dossier({ profile }: { profile: SuspectProfile }) {
               </span>{" "}
               UTC, consistent with {profile.estimatedTimezone}.
             </p>
-            <div className="mt-2 grid grid-cols-2 divide-x divide-rule border-t border-rule pt-2">
-              <div><p className="tnum text-[13px] text-ink">{profile.sessionIds.length}</p><p className="eyebrow">Engagements</p></div>
-              <div className="pl-3"><p className="tnum text-[13px] text-ink">{profile.networks.length}</p><p className="eyebrow">Egress nodes</p></div>
+            <div className="mt-3 grid grid-cols-2 gap-4">
+              <div><p className="tnum text-[13px] text-ink">{profile.sessionIds.length}</p><p className="text-[10.5px] text-dim">Engagements</p></div>
+              <div><p className="tnum text-[13px] text-ink">{profile.networks.length}</p><p className="text-[10.5px] text-dim">Egress nodes</p></div>
             </div>
           </div>
         </section>
 
         {/* actions */}
         <section>
-          <Head index="04.5" title="Recommended actions" meta="case-ready next steps" />
-          <div className="px-5 py-3">
+          <Head title="Recommended actions" meta="Case-ready next steps." className="px-0" />
+          <div>
             <ol className="space-y-2">
               {profile.recommendedActions.map((a, i) => (
-                <li key={a} className="grid grid-cols-[20px_1fr] gap-2 border-b border-rule pb-1.5 last:border-0">
-                  <span className="tnum text-[9px] text-dim">{String(i + 1).padStart(2, "0")}</span>
+                <li key={a} className="grid grid-cols-[20px_1fr] gap-2">
+                  <span className="tnum text-[10px] text-dim">{String(i + 1).padStart(2, "0")}</span>
                   <p className="text-[10.5px] leading-snug text-muted">{a}</p>
                 </li>
               ))}
             </ol>
-            <div className="mt-2 border-t border-rule pt-2">
-              <p className="eyebrow">Proceeds linked</p>
+            <div className="mt-3">
+              <p className="text-[10.5px] text-dim">Proceeds linked</p>
               <p className="display mt-1 text-[20px]">
                 {profile.walletValueUsd ? `$${profile.walletValueUsd.toLocaleString()}` : "—"}
               </p>
@@ -335,14 +335,14 @@ function Dossier({ profile }: { profile: SuspectProfile }) {
       </div>
 
       {/* linked sessions + network */}
-      <section className="grid border-b border-rule lg:grid-cols-2">
-        <div className="border-b border-rule lg:border-b-0 lg:border-r">
-          <Head index="04.6" title="Linked engagements" meta="correlated sessions" />
+      <section className="mt-4 grid gap-x-12 border-t border-rule px-6 pt-8 lg:grid-cols-2 lg:px-10">
+        <div>
+          <Head title="Linked engagements" meta="Correlated sessions." className="px-0" />
           <table className="w-full">
             <thead className="border-b border-rule">
               <tr>
                 {["Session", "Intent", "Match", "Started"].map((h, i) => (
-                  <th key={h} className={cn("eyebrow px-3 py-1.5 text-left font-medium", i === 2 && "text-right", i === 3 && "text-right")}>
+                  <th key={h} className={cn("text-[10.5px] px-3 py-1.5 text-left font-medium", i === 2 && "text-right", i === 3 && "text-right")}>
                     {h}
                   </th>
                 ))}
@@ -359,24 +359,24 @@ function Dossier({ profile }: { profile: SuspectProfile }) {
                   <td className="px-3 py-1.5 text-right">
                     <span className="tnum text-[10.5px] text-ink">{s.matchConfidence}</span>
                   </td>
-                  <td className="tnum px-3 py-1.5 text-right text-[9px] text-dim">{timeAgo(s.startedAt)}</td>
+                  <td className="tnum px-3 py-1.5 text-right text-[10px] text-dim">{timeAgo(s.startedAt)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
         <div>
-          <Head index="04.7" title="Egress infrastructure" meta="ASN / hosting class" />
-          <div className="divide-y divide-rule">
+          <Head title="Egress infrastructure" meta="ASN / hosting class" />
+          <div className="">
             {profile.networks.slice(0, 6).map((n) => (
-              <div key={n.ip} className="flex items-center gap-3 px-5 py-2">
+              <div key={n.ip} className="flex items-center gap-3 px-6 py-2">
                 <div className="min-w-0 flex-1">
                   <p className="tnum truncate text-[10.5px] text-ink">{n.ip}</p>
-                  <p className="truncate text-[9px] text-dim">
+                  <p className="truncate text-[10px] text-dim">
                     {n.asnOrg} / {n.geo.city}, {n.geo.countryCode}
                   </p>
                 </div>
-                <span className={cn("eyebrow", n.hosting ? "text-med" : "text-dim")}>
+                <span className={cn("text-[10.5px]", n.hosting ? "text-med" : "text-dim")}>
                   {n.hosting ? "hosting" : "residential"}
                 </span>
               </div>
@@ -392,7 +392,7 @@ function Field({ label, values, tone = "dim" }: { label: string; values: string[
   if (!values.length) return null;
   return (
     <div>
-      <p className="eyebrow mb-1 text-[8px]">{label}</p>
+      <p className="text-[10.5px] mb-1 text-[10px]">{label}</p>
       <Chips values={values} tone={tone} />
     </div>
   );
@@ -400,7 +400,7 @@ function Field({ label, values, tone = "dim" }: { label: string; values: string[
 
 export default function SuspectsPage() {
   return (
-    <Suspense fallback={<div className="px-5 py-6 text-[11px] text-dim">Loading dossier index…</div>}>
+    <Suspense fallback={<div className="px-6 py-6 text-[11px] text-dim">Loading dossier index…</div>}>
       <Inner />
     </Suspense>
   );

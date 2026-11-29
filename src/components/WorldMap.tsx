@@ -23,7 +23,7 @@ export function WorldMap({
   threats,
   className,
   onSelect,
-  limit = 34,
+  limit = 24,
 }: {
   threats: WorldThreat[];
   className?: string;
@@ -66,31 +66,11 @@ export function WorldMap({
             <path
               key={String(p.id)}
               d={p.d}
-              className="fill-surface-3 stroke-rule-strong"
-              strokeWidth="0.35"
+              className="fill-surface-2 stroke-rule-strong"
+              strokeWidth="0.3"
             />
           ))}
         </g>
-
-        {/* engagement lines: engine-thin, dotted, no gradient */}
-        {nodes.map((n, i) => {
-          const sensor = sensors[i % sensors.length];
-          const [x1, y1] = n.xy;
-          const [x2, y2] = sensor.xy;
-          const mx = (x1 + x2) / 2;
-          const my = Math.min(y1, y2) - Math.abs(x2 - x1) * 0.15 - 14;
-          return (
-            <path
-              key={`l-${i}`}
-              d={`M${x1},${y1} Q${mx},${my} ${x2},${y2}`}
-              fill="none"
-              className="stroke-ink"
-              strokeWidth="0.5"
-              strokeDasharray="2 3"
-              opacity="0.32"
-            />
-          );
-        })}
 
         {/* attacker egress: hollow squares — ink, scalable, monochrome-safe */}
         {nodes.map((n) => {
@@ -106,14 +86,14 @@ export function WorldMap({
               className={cn(onSelect && "cursor-pointer")}
             >
               <rect
-                x={x - s}
-                y={y - s}
-                width={s * 2}
-                height={s * 2}
+                x={x - s * 0.7}
+                y={y - s * 0.7}
+                width={s * 1.4}
+                height={s * 1.4}
                 className={hot ? "fill-crit" : "fill-paper stroke-ink"}
-                strokeWidth="0.9"
+                strokeWidth="0.8"
               />
-              {hot ? <rect x={x - s - 3} y={y - s - 3} width={s * 2 + 6} height={s * 2 + 6} fill="none" className="stroke-ink" strokeWidth="0.4" /> : null}
+              {hot ? <rect x={x - s - 2.5} y={y - s - 2.5} width={s * 2 + 5} height={s * 2 + 5} fill="none" className="stroke-ink" strokeWidth="0.4" /> : null}
             </g>
           );
         })}
@@ -121,8 +101,7 @@ export function WorldMap({
         {/* decoy sensors: filled ink circles, small */}
         {sensors.map((s, i) => (
           <g key={`s-${i}`}>
-            <circle cx={s.xy[0]} cy={s.xy[1]} r="2.6" className="fill-accent" />
-            <circle cx={s.xy[0]} cy={s.xy[1]} r="5.5" fill="none" className="stroke-accent" strokeWidth="0.4" opacity="0.5" />
+            <circle cx={s.xy[0]} cy={s.xy[1]} r="2.2" className="fill-accent" />
           </g>
         ))}
       </svg>
@@ -132,22 +111,15 @@ export function WorldMap({
           <p className="text-[10.5px] font-medium text-ink">
             {hovered.city}, {hovered.country}
           </p>
-          <p className="tnum mt-0.5 text-[9px] text-dim">
+          <p className="tnum mt-0.5 text-[10px] text-dim">
             {hovered.sessions} sessions / {titleCase(hovered.archetype)}
           </p>
         </div>
       ) : null}
 
-      <div className="mt-1 flex items-center gap-4 border-t border-rule px-1 pt-1.5">
-        <span className="flex items-center gap-1.5 text-[9px] text-dim">
-          <span className="size-[6px] border border-ink bg-paper" />
-          attacker egress
-        </span>
-        <span className="flex items-center gap-1.5 text-[9px] text-dim">
-          <span className="size-[5px] bg-accent" />
-          decoy sensor
-        </span>
-        <span className="ml-auto tnum text-[9px] text-dim">
+      <div className="mt-2 flex items-center gap-4 px-1">
+
+        <span className="tnum ml-auto text-[10px] text-dim">
           {nodes.reduce((a, n) => a + n.sessions, 0)} sessions plotted
         </span>
       </div>

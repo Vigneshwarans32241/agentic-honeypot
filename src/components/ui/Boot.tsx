@@ -9,7 +9,7 @@ export function Boot({ children }: { children: React.ReactNode }) {
     return (
       <div className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-6">
         <div className="border-t border-ink pt-3">
-          <p className="eyebrow">Initialising decoy grid</p>
+          <p className="text-[10.5px] text-dim">Initialising decoy grid</p>
           <p className="mt-3 text-[13px] leading-relaxed text-muted">
             Generating correlated engagement dataset, agent mesh and attribution graph.
           </p>

@@ -35,13 +35,13 @@ export default function Agents() {
 
   return (
     <div>
-      <section className="flex flex-wrap items-end justify-between gap-4 border-b border-rule px-5 py-5 lg:px-7">
+      <section className="flex flex-wrap items-end justify-between gap-6 px-6 pb-8 pt-10 lg:px-10">
         <div>
-          <p className="eyebrow">Chapter 05 / Agent mesh</p>
-          <h1 className="headline mt-2 text-[30px] lg:text-[38px]">
+          <p className="text-[11px] text-dim">Agent mesh</p>
+          <h1 className="headline mt-3 text-[30px] lg:text-[36px]">
             Six agents<span className="text-accent">,</span> one case
           </h1>
-          <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-muted">
+          <p className="mt-3 max-w-lg text-[12.5px] leading-relaxed text-muted">
             A cooperating crew with shared memory and a single safety authority. Autonomy is capped
             per agent; every decision is written to the audit trail before it takes effect.
           </p>
@@ -55,7 +55,7 @@ export default function Agents() {
 
       {/* agent table */}
       <section className="border-b border-rule">
-        <Head index="05.1" title="Crew register" meta="select a row to inspect" />
+        <Head title="Crew register" meta="select a row to inspect" />
         <table className="w-full">
           <thead className="border-b border-rule">
             <tr>
@@ -63,7 +63,7 @@ export default function Agents() {
                 <th
                   key={h}
                   className={cn(
-                    "eyebrow px-3.5 py-1.5 text-left font-medium",
+                    "text-[10.5px] px-3.5 py-1.5 text-left font-medium",
                     i >= 4 && "text-right",
                     i === 2 && "hidden lg:table-cell",
                     i === 6 && "hidden md:table-cell",
@@ -91,7 +91,7 @@ export default function Agents() {
                   </div>
                 </td>
                 <td className="px-3.5 py-2 text-[10.5px] text-muted">{ROLE_LABEL[a.role]}</td>
-                <td className="tnum hidden px-3.5 py-2 text-[9.5px] text-dim lg:table-cell">{a.model}</td>
+                <td className="tnum hidden px-3.5 py-2 text-[10.5px] text-dim lg:table-cell">{a.model}</td>
                 <td className="px-3.5 py-2">
                   <Tag tone={a.status === "active" ? "ok" : a.status === "thinking" ? "accent" : "dim"}>{a.status}</Tag>
                 </td>
@@ -110,8 +110,8 @@ export default function Agents() {
         <section className="grid border-b border-rule lg:grid-cols-[1fr_1.45fr]">
           {/* spec sheet */}
           <div className="border-b border-rule lg:border-b-0 lg:border-r">
-            <Head index="05.2" title={`${active.name} / specification`} meta={ROLE_LABEL[active.role]} />
-            <div className="px-5 py-3">
+            <Head title={`${active.name} / specification`} meta={ROLE_LABEL[active.role]} />
+            <div className="px-6 py-3">
               <p className="text-[12px] leading-relaxed text-muted">{active.description}</p>
               <div className="mt-3">
                 <Def k="Status" v={active.status} mono={false} />
@@ -124,16 +124,16 @@ export default function Agents() {
               </div>
 
               <div className="mt-3 border-t border-rule pt-2">
-                <p className="eyebrow mb-1.5">Authority split</p>
+                <p className="text-[10.5px] mb-1.5">Authority split</p>
                 {[
                   ["Decide and act", Math.max(0, active.autonomy)],
                   ["Act with guardian review", Math.max(0, 100 - active.autonomy - 10)],
                   ["Recommend to analyst", Math.min(100, Math.max(0, 10))],
                 ].map(([label, width], i) => (
                   <div key={label as string} className="mb-1 flex items-center gap-2">
-                    <span className="w-[136px] shrink-0 text-[9.5px] text-dim">{label}</span>
+                    <span className="w-[136px] shrink-0 text-[10.5px] text-dim">{label}</span>
                     <Rule value={width as number} tone={i === 0 ? "med" : i === 1 ? "ink" : "ok"} />
-                    <span className="tnum w-7 text-right text-[9px] text-dim">{Math.round(width as number)}%</span>
+                    <span className="tnum w-7 text-right text-[10px] text-dim">{Math.round(width as number)}%</span>
                   </div>
                 ))}
               </div>
@@ -143,20 +143,19 @@ export default function Agents() {
           {/* reasoning trace */}
           <div>
             <Head
-              index="05.3"
               title="Reasoning trace"
               meta="internal monologue, newest first"
-              right={<span className="tnum text-[9px] text-dim">{now ? new Date(now).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "--:--:--"}</span>}
+              right={<span className="tnum text-[10px] text-dim">{now ? new Date(now).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "--:--:--"}</span>}
             />
             <div className="scroll-thin max-h-[420px] overflow-y-auto">
               {active.log.map((e) => (
                 <div key={e.id} className="tick-in grid grid-cols-[54px_8px_minmax(0,1fr)_44px] items-start gap-2 border-b border-rule px-3.5 py-1.5 last:border-0">
-                  <span className="tnum pt-px text-[9px] text-dim">
+                  <span className="tnum pt-px text-[10px] text-dim">
                     {new Date(e.ts).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}
                   </span>
                   <Dot tone={LEVEL_TONE[e.level]} />
                   <p className="text-[10.5px] leading-snug text-muted">{e.text}</p>
-                  <span className="tnum pt-px text-right text-[8.5px] text-dim/80">{timeAgo(e.ts, now || Date.now())}</span>
+                  <span className="tnum pt-px text-right text-[10px] text-dim/80">{timeAgo(e.ts, now || Date.now())}</span>
                 </div>
               ))}
             </div>
@@ -166,7 +165,7 @@ export default function Agents() {
 
       {/* collaboration graph */}
       <section>
-        <Head index="05.4" title="Handoff graph" meta="how work moves between agents" />
+        <Head title="Handoff graph" meta="how work moves between agents" />
         <div className="grid md:grid-cols-2 xl:grid-cols-3">
           {[
             ["ORCHESTRA → MIRAGE", "Assigns persona and engagement budget per intrusion"],
@@ -178,14 +177,14 @@ export default function Agents() {
           ].map(([edge, desc], i) => (
             <div key={edge} className={cn("border-b border-rule px-3.5 py-2.5", i % 2 === 0 && "md:border-r", i % 3 !== 2 && "xl:border-r")}>
               <p className="tnum text-[10px] font-medium text-accent">{edge}</p>
-              <p className="mt-0.5 text-[9.5px] leading-snug text-dim">{desc}</p>
+              <p className="mt-0.5 text-[10.5px] leading-snug text-dim">{desc}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <footer className="flex items-center gap-4 border-t border-rule px-5 py-2.5">
-        <span className="eyebrow">Mesh events</span>
+      <footer className="flex items-center gap-4 border-t border-rule px-6 py-2.5">
+        <span className="text-[10.5px] text-dim">Mesh events</span>
         <Chips
           values={events.slice(0, 4).map((e) => `${e.actor}: ${e.text.slice(0, 46)}`)}
           className="min-w-0 flex-1"
