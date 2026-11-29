@@ -88,7 +88,7 @@ export default function Intel() {
         <div className="border-b border-rule xl:border-b-0 xl:border-r">
           <Head title="Tamil Nadu coverage plate" meta="caseload by district, decoy sensors and egress cities" />
           <div className="px-4 pb-3 pt-2">
-            <TamilNaduMap districts={districtLoad} compact />
+            <TamilNaduMap districts={districtLoad} compact hideKey />
           </div>
           <div className="grid grid-cols-3 border-t border-rule">
             {[...districtLoad]

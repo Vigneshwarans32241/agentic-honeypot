@@ -79,165 +79,159 @@ export default function Overview() {
   }, [sessions]);
 
   return (
-    <div className="pb-12">
-      {/* ---- statement ---- */}
-      <section className="px-6 pb-8 pt-10 lg:px-10">
-        <p className="text-[11px] text-dim">Decoy grid 01–05 · updated continuously</p>
-        <h1 className="display mt-4 max-w-2xl text-[36px] leading-[1.02] sm:text-[46px] lg:text-[52px]">
-          Every conversation
-          <br />
-          is evidence<span className="text-accent">.</span>
-        </h1>
-        <p className="mt-5 max-w-lg text-[12.5px] leading-relaxed text-muted">
-          Five instrumented decoys, run from Chennai, hold adversaries in conversation long enough
-          to be identified — tooling, wallet, cadence, locale and timezone. Correlation turns
-          engagements into human operators, and every case is routed to a Tamil Nadu unit.
-        </p>
-      </section>
-
-      {/* ---- four figures, no box ---- */}
-      <section className="grid grid-cols-2 gap-y-6 px-6 lg:grid-cols-4 lg:px-10">
-        <Stat label="Live engagements" value={m.live} note="in progress now" tone={m.live ? "accent" : "ink"} className="px-0" />
-        <Stat label="Detections" value={m.det} note={`${m.crit} critical`} className="px-0 lg:pl-8" />
-        <Stat label="Dossiers" value={suspects.length} note={`${suspects.filter((p) => p.status === "referred").length} referred`} className="px-0 lg:pl-8" />
-        <Stat label="Attribution mean" value={`${m.conf}%`} note="cross-session" className="px-0 lg:pl-8" />
-      </section>
-
-      {/* ---- state plate ---- */}
-      <section className="mt-12 px-6 lg:px-10">
-        <Head
-          title="Tamil Nadu operating picture"
-          meta="Caseload by district, decoy sensors and the cities our adversaries egress from."
-          className="px-0"
-        />
-        <TamilNaduMap districts={districtLoad} />
-      </section>
-
-      {/* ---- ranking + wire, two quiet columns ---- */}
-      <section className="mt-12 grid gap-x-12 px-6 lg:grid-cols-2 lg:px-10">
+    <div className="pb-10">
+      {/* ---- masthead statement, compressed ---- */}
+      <section className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 px-6 pb-5 pt-8 lg:px-10">
         <div>
-          <Head
-            title="Threat ranking"
-            meta="Ranked by composite score."
-            right={<Link href="/suspects" className="text-[11px] text-accent hover:underline">All dossiers</Link>}
-            className="px-0"
-          />
-          <div>
-            {top.map((p) => (
-              <SuspectRow key={p.id} profile={p} />
-            ))}
-          </div>
+          <h1 className="display text-[26px] leading-[1.05] sm:text-[32px]">
+            Every conversation is evidence<span className="text-accent">.</span>
+          </h1>
+          <p className="mt-2 max-w-md text-[11.5px] leading-relaxed text-muted">
+            Five decoys run from Chennai. Every case routes to a Tamil Nadu unit.
+          </p>
+        </div>
+        <div className="flex items-end gap-6 sm:gap-9">
+          {[
+            { label: "Live", value: m.live, note: "now", tone: m.live ? "accent" : "ink" },
+            { label: "Detections", value: m.det, note: `${m.crit} critical` },
+            { label: "Dossiers", value: suspects.length, note: `${suspects.filter((p) => p.status === "referred").length} referred` },
+            { label: "Attribution", value: `${m.conf}%`, note: "mean" },
+          ].map((f) => (
+            <div key={f.label}>
+              <p className="text-[10px] text-dim">{f.label}</p>
+              <p className={cn("display mt-0.5 text-[22px]", f.tone === "accent" ? "text-accent" : "text-ink")}>
+                {f.value}
+              </p>
+              <p className="text-[9.5px] text-dim">{f.note}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ---- plate + ranking/agent wire, sharing one band ---- */}
+      <section className="grid gap-x-10 gap-y-8 px-6 pt-5 lg:grid-cols-[minmax(0,300px)_1fr] lg:px-10">
+        <div>
+          <Head title="Operating picture" meta="Caseload by district." className="px-0 pb-1 pt-0" />
+          <TamilNaduMap districts={districtLoad} compact hideKey />
         </div>
 
-        <div className="mt-12 lg:mt-0">
-          <Head
-            title="Agent activity"
-            meta="Autonomous reasoning, newest first."
-            right={<span className="flex items-center gap-1.5 text-[10.5px] text-dim"><Dot tone="ok" pulse />mesh healthy</span>}
-            className="px-0"
-          />
+        <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:content-start">
           <div>
-            {events.slice(0, 9).map((e) => (
-              <EventLine key={e.id} ts={e.ts} actor={e.actor} text={e.text} level={e.level} />
-            ))}
+            <Head
+              title="Threat ranking"
+              meta="Composite score."
+              right={<Link href="/suspects" className="text-[10.5px] text-accent hover:underline">All</Link>}
+              className="px-0 pb-1 pt-0"
+            />
+            <div>
+              {top.slice(0, 5).map((p) => (
+                <SuspectRow key={p.id} profile={p} />
+              ))}
+            </div>
+            <div className="mt-5">
+              <Head
+                title="Intent"
+                meta="Trailing 30 days."
+                className="px-0 pb-1 pt-0"
+              />
+              <div className="space-y-1.5">
+                {intents.slice(0, 4).map(([intent, count]) => (
+                  <div key={intent} className="flex items-center gap-2.5">
+                    <span className="w-[92px] shrink-0 truncate text-[10.5px] text-muted">
+                      {INTENT_LABEL[intent as keyof typeof INTENT_LABEL]}
+                    </span>
+                    <Rule value={(count / intents[0][1]) * 100} tone="ink" />
+                    <span className="tnum w-4 text-right text-[10px] text-dim">{count}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <Head
+              title="Agent activity"
+              meta="Newest first."
+              right={<span className="flex items-center gap-1.5 text-[10px] text-dim"><Dot tone="ok" pulse />mesh healthy</span>}
+              className="px-0 pb-1 pt-0"
+            />
+            <div>
+              {events.slice(0, 6).map((e) => (
+                <EventLine key={e.id} ts={e.ts} actor={e.actor} text={e.text} level={e.level} />
+              ))}
+            </div>
+            <div className="mt-4">
+              <div className="flex items-baseline justify-between">
+                <p className="text-[10.5px] text-dim">Engagement volume · 14 days</p>
+                <p className="tnum text-[9.5px] text-dim">now</p>
+              </div>
+              <Columns data={volume} className="mt-1 h-9" highlightIndex={[22, 23]} />
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ---- recent engagements + intent ---- */}
-      <section className="mt-12 grid gap-x-12 px-6 lg:grid-cols-[1.3fr_1fr] lg:px-10">
+      {/* ---- engagements + fleet + campaigns in one three-column band ---- */}
+      <section className="mt-8 grid gap-x-10 gap-y-8 px-6 lg:grid-cols-3 lg:px-10">
         <div>
           <Head
             title="Recent engagements"
-            meta="Newest honeypot conversations."
-            right={<Link href="/sessions" className="text-[11px] text-accent hover:underline">Console</Link>}
-            className="px-0"
+            meta="Newest conversations."
+            right={<Link href="/sessions" className="text-[10.5px] text-accent hover:underline">Console</Link>}
+            className="px-0 pb-1 pt-0"
           />
           <div>
-            {recent.map((s) => (
+            {recent.slice(0, 5).map((s) => (
               <SessionRow key={s.id} session={s} />
             ))}
           </div>
         </div>
 
-        <div className="mt-12 lg:mt-0">
-          <Head title="Intent" meta="Observed objectives, trailing 30 days." className="px-0" />
-          <div className="space-y-2.5">
-            {intents.map(([intent, count]) => (
-              <div key={intent} className="flex items-center gap-3">
-                <span className="w-[104px] shrink-0 truncate text-[11px] text-muted">
-                  {INTENT_LABEL[intent as keyof typeof INTENT_LABEL]}
+        <div>
+          <Head
+            title="Decoy fleet"
+            meta="Fidelity and yield."
+            right={<Link href="/honeypots" className="text-[10.5px] text-accent hover:underline">Manage</Link>}
+            className="px-0 pb-1 pt-0"
+          />
+          <div>
+            {services.map((s) => (
+              <div key={s.id} className="flex items-center gap-2 py-[5px]">
+                <Dot tone={s.status === "online" ? "ok" : s.status === "degraded" ? "med" : "crit"} />
+                <span className="min-w-0 flex-1 truncate text-[11px] text-ink">{s.name}</span>
+                <span className="w-10 shrink-0"><Rule value={s.deceptionScore} tone="ink" /></span>
+                <span className="tnum w-5 text-right text-[10px] text-dim">
+                  {Math.round(s.deceptionScore)}
                 </span>
-                <Rule value={(count / intents[0][1]) * 100} tone="ink" />
-                <span className="tnum w-4 text-right text-[10.5px] text-dim">{count}</span>
               </div>
             ))}
           </div>
-          <div className="mt-6">
-            <p className="text-[11px] text-dim">Engagement volume</p>
-            <Columns data={volume} className="mt-2 h-16" highlightIndex={[22, 23]} />
-            <div className="mt-1.5 flex justify-between text-[10px] text-dim">
-              <span>14 days ago</span>
-              <span>now</span>
-            </div>
+        </div>
+
+        <div>
+          <Head
+            title="Campaigns"
+            meta="Correlated operations."
+            right={<Link href="/campaigns" className="text-[10.5px] text-accent hover:underline">Tracker</Link>}
+            className="px-0 pb-1 pt-0"
+          />
+          <div className="flex flex-col gap-2.5">
+            {campaigns.slice(0, 4).map((c) => (
+              <div key={c.id} className="flex items-start gap-2">
+                <span className="mt-1.5 flex shrink-0"><Dot tone={SEV_TONE[c.severity]} /></span>
+                <div className="min-w-0">
+                  <p className="truncate text-[11.5px] leading-snug text-ink">{c.name}</p>
+                  <p className="text-[10px] text-dim">
+                    {ARCHETYPE_LABEL[c.actor]} · {c.sessionCount} sessions · {c.status}
+                  </p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ---- fleet, one line each ---- */}
-      <section className="mt-12 px-6 lg:px-10">
-        <Head
-          title="Decoy fleet"
-          meta="Persona fidelity and intelligence yield."
-          right={<Link href="/honeypots" className="text-[11px] text-accent hover:underline">Manage</Link>}
-          className="px-0"
-        />
-        <div>
-          {services.map((s) => (
-            <div key={s.id} className="flex items-center gap-3 py-2">
-              <Dot tone={s.status === "online" ? "ok" : s.status === "degraded" ? "med" : "crit"} />
-              <span className="w-[124px] shrink-0 text-[12px] text-ink">{s.name}</span>
-              <span className="hidden min-w-0 flex-1 truncate text-[11px] text-dim sm:block">
-                {s.persona.split("—")[0]}
-              </span>
-              <span className="ml-auto flex shrink-0 items-center gap-2 sm:ml-0">
-                <span className="w-16"><Rule value={s.deceptionScore} tone="ink" /></span>
-                <span className="tnum w-6 text-right text-[10.5px] text-dim">{Math.round(s.deceptionScore)}</span>
-              </span>
-              <span className="tnum hidden w-12 shrink-0 text-right text-[10.5px] text-dim md:block">
-                {s.sessionsEngaged} sess.
-              </span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ---- campaigns, three cards, no table ---- */}
-      <section className="mt-12 px-6 lg:px-10">
-        <Head
-          title="Campaigns"
-          meta="Correlated multi-session operations."
-          right={<Link href="/campaigns" className="text-[11px] text-accent hover:underline">Tracker</Link>}
-          className="px-0"
-        />
-        <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2 xl:grid-cols-4">
-          {campaigns.map((c) => (
-            <div key={c.id}>
-              <div className="flex items-center gap-2">
-                <Tag tone={SEV_TONE[c.severity]}>{c.severity}</Tag>
-                <span className="text-[10px] text-dim">{c.status}</span>
-              </div>
-              <p className="mt-2 text-[12.5px] font-medium leading-snug text-ink">{c.name}</p>
-              <p className="mt-0.5 text-[11px] text-dim">
-                {ARCHETYPE_LABEL[c.actor]} · {c.sessionCount} sessions
-              </p>
-              <Chips values={c.ttps.slice(0, 2)} className="mt-1.5" />
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <footer className="mt-14 flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-rule px-6 pt-4 lg:px-10">
+      <footer className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-rule px-6 pt-4 lg:px-10">
         <span className="text-[10.5px] text-dim">Honeynet/Ops v1.0.0 · Chennai</span>
         <span className="text-[10.5px] text-dim">Synthetic dataset — all subjects fabricated</span>
         <span className="ml-auto text-[10.5px] text-dim">Guardian active · {cases.length} case files</span>

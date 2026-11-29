@@ -91,12 +91,14 @@ export function TamilNaduMap({
   districts,
   className,
   compact = false,
+  hideKey = false,
   activeCity,
   onSelectCity,
 }: {
   districts: DistrictDatum[];
   className?: string;
   compact?: boolean;
+  hideKey?: boolean;
   activeCity?: string | null;
   onSelectCity?: (name: string) => void;
 }) {
@@ -130,10 +132,10 @@ export function TamilNaduMap({
 
   return (
     <div className={cn("relative", className)}>
-      <div className="flex flex-col gap-6 lg:flex-row">
+      <div className={cn("flex gap-6", compact ? "flex-col gap-3" : "flex-col lg:flex-row")}>
         <svg
           viewBox={`0 0 ${W} ${H}`}
-          className="w-full max-w-[430px] shrink-0 self-start"
+          className={cn("w-full shrink-0 self-start", compact ? "max-w-[300px]" : "max-w-[430px]")}
           role="img"
           aria-label="Tamil Nadu plate: caseload by district, decoy sensors and egress cities"
         >
@@ -508,6 +510,11 @@ export function TamilNaduMap({
             </div>
           ) : null}
 
+          {hideKey ? (
+            <p className="mt-2 text-[10px] leading-relaxed text-dim">
+              Shading is caseload · squares are decoy sensors · dots are egress cities
+            </p>
+          ) : (
           <div className="mt-3 border-t border-rule pt-2">
             <p className="eyebrow-cap mb-1">Key</p>
             <ul className="flex flex-col gap-1">
@@ -533,14 +540,16 @@ export function TamilNaduMap({
               </li>
             </ul>
           </div>
+          )}
         </div>
       </div>
 
-      <p className="mt-3 text-[10px] text-dim">
-        District boundaries from a public India GeoJSON extract, simplified to {""}
-        {DISTRICTS.length} districts · state outline and coast are real geography · caseload is the
-        synthetic dataset
-      </p>
+      {compact ? null : (
+        <p className="mt-3 text-[10px] text-dim">
+          District boundaries from a public India GeoJSON extract, simplified to {DISTRICTS.length}{" "}
+          districts · state outline and coast are real geography · caseload is the synthetic dataset
+        </p>
+      )}
     </div>
   );
 }
