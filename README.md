@@ -23,8 +23,18 @@ The **light register is the default** — warm ivory paper `#F8F6F3`, chosen so 
 sessions stay readable — with a charcoal dusk register one click away. Every text pair passes
 WCAG AA in both registers (`dim` was lifted from 3.45:1 to 5.03:1 on light to get there).
 
-**Chennai-anchored.** The grid is run from Chennai: the command centre is pinned on the map with
-every hostile arc terminating there, the clock is IST throughout, activity profiles are binned by
+**Chennai-anchored.** The grid is run from Chennai, and the map is a **Chennai city plate** rather
+than a world map: the Bay of Bengal fills the right edge, the Cooum and Adyar are traced, arterial
+roads are hairlines, and eight administrative quarters are drawn as hatched envelopes carrying
+their own caseload. Two sensor sites sit physically in the city (SOC-1 command centre, SOC-2 port
+sensor).
+
+The plate is a hand-digitised schematic at ~23 × 33 km, projected plate carrée with the cosine
+latitude correction so the city reads at true shape. It is deliberately *not* a street atlas: it
+is an engraved console diagram. Quarters are indicative envelopes, not cadastral boundaries, and
+the UI says so.
+
+Everything else follows from the location: the clock is IST throughout, activity profiles bin by
 IST hour, sensor sites are Tamil Nadu plus regional, and case files route to CB-CID Cyber Crime
 Wing, Greater Chennai Police and district cyber cells.
 
@@ -100,12 +110,12 @@ In the UI, each agent exposes its **live reasoning trace**, autonomy level and a
 | Corners | 2px, and only where a control needs an edge | Rounded corners are a softening this system refuses |
 | Type | One grotesque (Geist) + one mono (Geist Mono) for numerals | Hierarchy from size and weight, never colour |
 | Colour | Charcoal ink on ivory paper; dusty purple + gold accents | Purple for action, gold reserved for consequence |
-| Map | Gold engagement arcs into a Chennai command centre | The lines are the story: every attack has a destination |
+| Map | Chennai city plate — coast, rivers, arterials, quarters | Local caseload, not a world feed; no globe needed |
 | Severity | Oxide pigments (crimson → clay → ochre → slate-sage) | Survives monochrome exports and colour-blind review |
 | Density | Generous grouping, no rule on every row | A hairline between every row is a mesh, not a hierarchy |
 | Labels | Plain sentence-case text; mono reserved for numerals | Micro-labels everywhere flatten the page |
 | Motion | 90ms colour transitions, one pulsing ink dot | Calm realtime; disabled under `prefers-reduced-motion` |
-| Modes | Light default, dusk optional, resolved before first paint | No flash; light chosen for long sessions |
+| Modes | Light default, dusk optional; segmented Day/Dusk control in the masthead and under Controls | No flash; light chosen for long sessions |
 | Time | IST (`Asia/Kolkata`) everywhere | Fixed +05:30 — exact, and no hydration drift |
 
 Tokens live in `src/app/globals.css`; the primitives in `src/components/ui/primitives.tsx`

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRegister } from "@/lib/useRegister";
 import { useHoneypot } from "@/lib/store";
 import { Btn, Def, Dot, Head, Rule, Stat, Tag } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
@@ -54,6 +55,55 @@ function Row({
         <p className="mt-0.5 text-[10px] leading-relaxed text-dim">{desc}</p>
       </div>
       <div className="shrink-0">{children}</div>
+    </div>
+  );
+}
+
+function RegisterControl() {
+  const { register, set } = useRegister();
+  const options = [
+    {
+      id: "light" as const,
+      label: "Day register",
+      note: "Warm ivory paper, charcoal ink. The default — chosen so long analyst sessions stay readable in a bright room.",
+    },
+    {
+      id: "dark" as const,
+      label: "Dusk register",
+      note: "Charcoal ground with the inks lifted for contrast. Same rules and accents, judged against a darker surface.",
+    },
+  ];
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      {options.map((o) => {
+        const active = register === o.id;
+        return (
+          <button
+            key={o.id}
+            type="button"
+            onClick={() => set(o.id)}
+            aria-pressed={active}
+            className={cn(
+              "border px-3 py-2.5 text-left transition-colors",
+              active ? "border-ink bg-surface-2" : "border-rule hover:border-rule-strong",
+            )}
+          >
+            <div className="flex items-center gap-2">
+              <span
+                className={cn(
+                  "flex size-3.5 items-center justify-center rounded-full border",
+                  active ? "border-ink" : "border-rule-strong",
+                )}
+              >
+                {active ? <span className="size-1.5 rounded-full bg-accent" /> : null}
+              </span>
+              <span className="text-[11.5px] text-ink">{o.label}</span>
+              {active ? <span className="tnum ml-auto text-[10px] text-dim">active</span> : null}
+            </div>
+            <p className="mt-1.5 text-[10.5px] leading-relaxed text-dim">{o.note}</p>
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -203,6 +253,13 @@ export default function Controls() {
             })}
           </tbody>
         </table>
+      </section>
+
+      <section className="border-b border-rule">
+        <Head title="Appearance" meta="colour register and time base" />
+        <div className="px-6 pb-6 pt-1">
+          <RegisterControl />
+        </div>
       </section>
 
       <section className="grid lg:grid-cols-2">

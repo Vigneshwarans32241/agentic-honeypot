@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useRegister } from "@/lib/useRegister";
 import { cn, hhmm } from "@/lib/utils";
 import { useHoneypot } from "@/lib/store";
 import { Dot } from "@/components/ui/primitives";
@@ -20,23 +20,82 @@ const NAV = [
   { href: "/settings", label: "Controls" },
 ];
 
-function useTheme() {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
-  useEffect(() => {
-    const stored = window.localStorage.getItem("hno-theme") as "light" | "dark" | null;
-    const initial = stored ?? "light";
-    setTheme(initial);
-    document.documentElement.dataset.theme = initial;
-  }, []);
-  const toggle = () => {
-    setTheme((t) => {
-      const next = t === "light" ? "dark" : "light";
-      document.documentElement.dataset.theme = next;
-      window.localStorage.setItem("hno-theme", next);
-      return next;
-    });
-  };
-  return { theme, toggle };
+function SunGlyph() {
+  return (
+    <svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true" className="shrink-0">
+      <circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" strokeWidth="1.2" />
+      {Array.from({ length: 8 }, (_, i) => {
+        const a = (i * Math.PI) / 4;
+        const x1 = 8 + Math.cos(a) * 5.2;
+        const y1 = 8 + Math.sin(a) * 5.2;
+        const x2 = 8 + Math.cos(a) * 7;
+        const y2 = 8 + Math.sin(a) * 7;
+        return (
+          <line
+            key={i}
+            x1={x1}
+            y1={y1}
+            x2={x2}
+            y2={y2}
+            stroke="currentColor"
+            strokeWidth="1.1"
+            strokeLinecap="round"
+          />
+        );
+      })}
+    </svg>
+  );
+}
+
+function MoonGlyph() {
+  return (
+    <svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true" className="shrink-0">
+      <path
+        d="M10.6 2.2a6 6 0 1 0 3.2 8.6 4.9 4.9 0 0 1-3.2-8.6Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** Segmented Day/Dusk control: both options visible, current one inked. */
+function RegisterToggle() {
+  const { register, set } = useRegister();
+  return (
+    <div
+      role="group"
+      aria-label="Colour register"
+      className="flex items-center border border-rule bg-surface-2 p-[2px]"
+    >
+      <button
+        type="button"
+        onClick={() => set("light")}
+        aria-pressed={register === "light"}
+        className={cn(
+          "flex items-center gap-1 px-1.5 py-[3px] text-[10.5px] transition-colors",
+          register === "light" ? "bg-surface text-ink" : "text-dim hover:text-ink",
+        )}
+      >
+        <SunGlyph />
+        Day
+      </button>
+      <button
+        type="button"
+        onClick={() => set("dark")}
+        aria-pressed={register === "dark"}
+        className={cn(
+          "flex items-center gap-1 px-1.5 py-[3px] text-[10.5px] transition-colors",
+          register === "dark" ? "bg-surface text-ink" : "text-dim hover:text-ink",
+        )}
+      >
+        <MoonGlyph />
+        Dusk
+      </button>
+    </div>
+  );
 }
 
 export function Masthead() {
@@ -44,7 +103,6 @@ export function Masthead() {
   const live = useHoneypot((s) => s.sessions.filter((x) => x.status === "live").length);
   const paused = useHoneypot((s) => s.settings.paused);
   const togglePause = useHoneypot((s) => s.togglePause);
-  const { theme, toggle } = useTheme();
 
   return (
     <header className="sticky top-0 z-30 bg-paper/95 backdrop-blur-[3px]">
@@ -72,13 +130,7 @@ export function Masthead() {
           >
             {paused ? "Resume" : "Hold"}
           </button>
-          <button
-            onClick={toggle}
-            className="text-[11px] text-dim transition-colors hover:text-ink"
-            aria-label="Toggle colour register"
-          >
-            {theme === "light" ? "Dusk register" : "Day register"}
-          </button>
+          <RegisterToggle />
         </div>
       </div>
 
