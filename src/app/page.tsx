@@ -97,12 +97,12 @@ export default function Overview() {
       </section>
 
       {/* ---- plate on the left, a little reading matter on the right ---- */}
-      <section className="grid gap-x-10 gap-y-8 px-6 pb-6 pt-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:px-10 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <section className="grid gap-x-8 gap-y-8 px-6 pb-6 pt-4 md:grid-cols-[minmax(0,1fr)_260px] md:gap-x-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-x-10 lg:px-10 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0">
           <TamilNaduMap districts={districtLoad} />
         </div>
 
-        <aside className="flex flex-col gap-6 lg:pt-1">
+        <aside className="flex flex-col gap-6 md:pt-1">
           {/* district caseload */}
           <div>
             <div className="flex items-baseline justify-between border-b border-rule pb-1">
