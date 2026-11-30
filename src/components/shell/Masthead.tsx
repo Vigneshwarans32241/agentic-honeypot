@@ -120,7 +120,7 @@ export function Masthead() {
     ) ?? NAV[0];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-rule bg-paper/95 backdrop-blur-[3px] lg:hidden">
+    <header className="sticky top-0 z-30 border-b border-rule bg-paper/95 backdrop-blur-[3px] md:hidden">
       <div className="flex h-11 items-center gap-3 px-5">
         <Link href="/" className="flex shrink-0 items-baseline gap-2">
           <span className="text-[12.5px] font-medium tracking-[-0.01em] text-ink">

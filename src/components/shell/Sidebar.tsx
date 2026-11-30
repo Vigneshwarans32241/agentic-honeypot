@@ -74,7 +74,7 @@ export function Sidebar() {
   const { register, set } = useRegister();
 
   return (
-    <aside className="sticky top-0 hidden h-dvh w-[196px] shrink-0 flex-col border-r border-rule bg-surface-2/40 lg:flex">
+    <aside className="sticky top-0 hidden h-dvh w-[172px] shrink-0 flex-col border-r border-rule bg-surface-2/40 md:flex xl:w-[196px]">
       {/* wordmark */}
       <div className="flex h-11 shrink-0 items-center border-b border-rule px-4">
         <Link href="/" className="flex items-baseline gap-1.5">
