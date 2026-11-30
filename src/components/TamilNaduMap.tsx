@@ -153,7 +153,7 @@ export function TamilNaduMap({
           className={cn(
             "w-full",
             fitAvailable
-              ? "h-auto max-h-full self-start"
+              ? "mx-auto block h-full max-h-full w-auto max-w-full"
               : compact
                 ? "shrink-0 self-start max-w-[300px]"
                 : "shrink-0 self-start max-w-[430px]",
