@@ -143,7 +143,7 @@ export default function Overview() {
       </div>
 
       {/* ---- the grid: fills the rest of the screen ---- */}
-      <div className="grid min-h-0 flex-1 auto-rows-[minmax(0,1fr)] gap-x-7 gap-y-4 overflow-y-auto pb-1 lg:auto-rows-[minmax(0,1fr)] lg:grid-cols-[300px_1fr_1fr_0.9fr] lg:overflow-hidden">
+      <div className="grid min-h-0 flex-1 auto-rows-[minmax(0,1fr)] gap-x-5 gap-y-3 overflow-y-auto pb-1 md:grid-cols-[minmax(190px,260px)_1fr_1fr_0.95fr] md:gap-x-6 md:overflow-hidden">
         {/* plate */}
         <div className="flex h-full min-h-0 flex-col">
           <Panel title="Operating picture" meta="caseload" className="min-h-0 flex-1">
@@ -193,8 +193,10 @@ export default function Overview() {
             </div>
           </Panel>
           <Panel title="Volume" meta="14d" className="min-h-0 flex-1">
-            <div className="flex h-full flex-col justify-end pb-0.5">
-              <Columns data={volume} className="h-full min-h-0" highlightIndex={[22, 23]} />
+            <div className="flex h-full min-h-0 flex-col justify-end pb-0.5">
+              <div className="h-[54px] shrink-0">
+                <Columns data={volume} className="h-full" highlightIndex={[22, 23]} />
+              </div>
             </div>
           </Panel>
         </div>
@@ -216,7 +218,7 @@ export default function Overview() {
           </Panel>
           <Panel title="Fleet" href="/honeypots" className="min-h-0 flex-1">
             <div className="flex h-full flex-col justify-center gap-1">
-              {services.map((s) => (
+              {services.slice(0, 5).map((s) => (
                 <div key={s.id} className="flex items-center gap-1.5">
                   <Dot tone={s.status === "online" ? "ok" : s.status === "degraded" ? "med" : "crit"} />
                   <span className="min-w-0 flex-1 truncate text-[10px] text-ink">{s.name}</span>
@@ -227,9 +229,9 @@ export default function Overview() {
               ))}
             </div>
           </Panel>
-          <Panel title="Campaigns" href="/campaigns" className="min-h-0 flex-[0.9]">
+          <Panel title="Campaigns" href="/campaigns" className="min-h-0 flex-1">
             <div className="flex h-full flex-col justify-center gap-1">
-              {campaigns.slice(0, 3).map((c) => (
+              {campaigns.slice(0, 2).map((c) => (
                 <div key={c.id} className="flex items-center gap-1.5">
                   <span className="shrink-0">
                     <Dot tone={SEV_TONE[c.severity]} />

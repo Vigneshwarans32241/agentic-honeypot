@@ -145,7 +145,7 @@ export function TamilNaduMap({
         className={cn(
           "flex",
           compact ? "gap-3" : "gap-6",
-          fitAvailable ? "min-h-0 flex-1 flex-col" : "flex-col lg:flex-row",
+          fitAvailable ? "min-h-0 flex-1 flex-col justify-start" : "flex-col lg:flex-row",
         )}
       >
         <svg
@@ -153,7 +153,7 @@ export function TamilNaduMap({
           className={cn(
             "w-full",
             fitAvailable
-              ? "min-h-0 flex-1 self-stretch"
+              ? "h-auto max-h-full self-start"
               : compact
                 ? "shrink-0 self-start max-w-[300px]"
                 : "shrink-0 self-start max-w-[430px]",
@@ -446,7 +446,7 @@ export function TamilNaduMap({
         </svg>
 
         {/* -------- readout -------- */}
-        <div className={cn("min-w-0", fitAvailable ? "shrink-0" : "flex-1 lg:pt-1")}>
+        <div className={cn("min-w-0", fitAvailable ? "hidden" : "flex-1 lg:pt-1")}>
           {hoveredCity ? (
             <div className="border border-rule bg-surface-2 px-3 py-2.5">
               <p className="text-[12px] font-medium text-ink">{hoveredCity.name}</p>
