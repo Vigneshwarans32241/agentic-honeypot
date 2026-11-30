@@ -2,7 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ChevronDown, Moon, Sun } from "lucide-react";
 import { useRegister } from "@/lib/useRegister";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Separator } from "@/components/ui/separator";
 import { cn, hhmm } from "@/lib/utils";
 import { useHoneypot } from "@/lib/store";
 import { Dot } from "@/components/ui/primitives";
@@ -61,39 +71,39 @@ function MoonGlyph() {
   );
 }
 
-/** Segmented Day/Dusk control: both options visible, current one inked. */
+/** Day / Dusk register picker, built from the shadcn button. */
 function RegisterToggle() {
   const { register, set } = useRegister();
   return (
     <div
       role="group"
       aria-label="Colour register"
-      className="flex items-center border border-rule bg-surface-2 p-[2px]"
+      className="flex items-center border border-rule bg-surface-2 p-[1.5px]"
     >
-      <button
-        type="button"
-        onClick={() => set("light")}
-        aria-pressed={register === "light"}
-        className={cn(
-          "flex items-center gap-1 px-1.5 py-[3px] text-[10.5px] transition-colors",
-          register === "light" ? "bg-surface text-ink" : "text-dim hover:text-ink",
-        )}
-      >
-        <SunGlyph />
-        Day
-      </button>
-      <button
-        type="button"
-        onClick={() => set("dark")}
-        aria-pressed={register === "dark"}
-        className={cn(
-          "flex items-center gap-1 px-1.5 py-[3px] text-[10.5px] transition-colors",
-          register === "dark" ? "bg-surface text-ink" : "text-dim hover:text-ink",
-        )}
-      >
-        <MoonGlyph />
-        Dusk
-      </button>
+      {(
+        [
+          { id: "light" as const, label: "Day", Icon: Sun },
+          { id: "dark" as const, label: "Dusk", Icon: Moon },
+        ]
+      ).map(({ id, label, Icon }) => {
+        const active = register === id;
+        return (
+          <Button
+            key={id}
+            variant="ghost"
+            size="sm"
+            onClick={() => set(id)}
+            aria-pressed={active}
+            className={cn(
+              "h-5 gap-1 rounded-none px-1.5 text-[10px]",
+              active ? "bg-surface text-ink shadow-none hover:bg-surface" : "text-dim",
+            )}
+          >
+            <Icon className="size-[10px]" strokeWidth={1.8} />
+            {label}
+          </Button>
+        );
+      })}
     </div>
   );
 }
@@ -104,55 +114,67 @@ export function Masthead() {
   const paused = useHoneypot((s) => s.settings.paused);
   const togglePause = useHoneypot((s) => s.togglePause);
 
+  const current =
+    [...NAV].sort((a, b) => b.href.length - a.href.length).find((n) =>
+      n.href === "/" ? pathname === "/" : pathname.startsWith(n.href),
+    ) ?? NAV[0];
+
   return (
-    <header className="sticky top-0 z-30 bg-paper/95 backdrop-blur-[3px]">
-      {/* wordmark row */}
-      <div className="flex items-center gap-4 px-6 py-3.5">
-        <Link href="/" className="flex items-baseline gap-2">
-          <span className="text-[13px] font-medium tracking-[-0.01em]">
+    <header className="sticky top-0 z-30 border-b border-rule bg-paper/95 backdrop-blur-[3px]">
+      <div className="flex h-11 items-center gap-3 px-5 lg:px-8">
+        <Link href="/" className="flex shrink-0 items-baseline gap-2">
+          <span className="text-[12.5px] font-medium tracking-[-0.01em] text-ink">
             Honeynet<span className="text-accent">/</span>Ops
           </span>
-          <span className="hidden text-[11px] text-dim sm:block">
-            Chennai · Suspect attribution grid
-          </span>
+          <span className="hidden text-[10.5px] text-dim lg:inline">Chennai</span>
         </Link>
 
-        <div className="ml-auto flex items-center gap-4">
-          <span className="hidden items-center gap-1.5 sm:flex">
+        <span className="text-dim">/</span>
+
+        {/* nav: a dropdown listing every surface, plus the current label */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="sm" className="-ml-1 px-1.5 font-normal">
+              {current.label}
+              <ChevronDown className="size-3 text-dim" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="min-w-[11rem]">
+            <DropdownMenuLabel>Surfaces</DropdownMenuLabel>
+            {NAV.map((item) => {
+              const active =
+                item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+              return (
+                <DropdownMenuItem key={item.href} asChild>
+                  <Link href={item.href} className="justify-between">
+                    <span className={active ? "text-ink" : undefined}>{item.label}</span>
+                    {active ? <span className="size-[4px] rounded-full bg-accent" /> : null}
+                  </Link>
+                </DropdownMenuItem>
+              );
+            })}
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        <div className="ml-auto flex items-center gap-2">
+          <span className="mr-1 hidden items-center gap-1.5 sm:flex">
             <Dot tone={paused ? "med" : "ok"} pulse={!paused} />
-            <span className="text-[11px] text-dim">
+            <span className="text-[10.5px] text-dim">
               {paused ? "Held" : "Live"} · {live}
             </span>
           </span>
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={togglePause}
-            className="text-[11px] text-dim transition-colors hover:text-ink"
+            className="hidden px-1.5 text-[10.5px] sm:inline-flex"
           >
             {paused ? "Resume" : "Hold"}
-          </button>
+          </Button>
+          <Separator orientation="vertical" className="hidden h-4 sm:block" />
           <RegisterToggle />
         </div>
       </div>
-
-      {/* nav row */}
-      <nav className="scroll-thin flex items-stretch gap-1 overflow-x-auto border-b border-rule px-5">
-        {NAV.map((item) => {
-          const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "relative shrink-0 px-2.5 pb-2 pt-1 text-[12px] transition-colors",
-                active ? "text-ink" : "text-dim hover:text-muted",
-              )}
-            >
-              {item.label}
-              {active ? <span className="absolute inset-x-2 -bottom-px h-[1.5px] bg-accent" /> : null}
-            </Link>
-          );
-        })}
-      </nav>
     </header>
   );
 }

@@ -127,8 +127,16 @@ In the UI, each agent exposes its **live reasoning trace**, autonomy level and a
 | Density | Generous grouping, no rule on every row | A hairline between every row is a mesh, not a hierarchy |
 | Labels | Plain sentence-case text; mono reserved for numerals | Micro-labels everywhere flatten the page |
 | Motion | 90ms colour transitions, one pulsing ink dot | Calm realtime; disabled under `prefers-reduced-motion` |
+| Chrome | One 44px row: wordmark, surface dropdown, live state, register | The two-row bar wasted vertical space on every page |
 | Modes | Light default, dusk optional; segmented Day/Dusk control in the masthead and under Controls | No flash; light chosen for long sessions |
 | Time | IST (`Asia/Kolkata`) everywhere | Fixed +05:30 — exact, and no hydration drift |
+
+**shadcn/ui.** The interactive primitives are shadcn components in
+`src/components/ui` (`button`, `dropdown-menu`, `separator`), installed from source
+rather than referenced as a package, with `components.json` configured for the
+`new-york` style and `@/components` aliases. Their variants map onto this project's
+tokens instead of shadcn's default neutral scale, so they inherit the paper/ink,
+purple and gold palette without a second theme layer.
 
 Tokens live in `src/app/globals.css`; the primitives in `src/components/ui/primitives.tsx`
 (`Head`, `Stat`, `Figure`, `Rule`, `Chips`, `Tabs`, `Def`, `Page`, `Hero`) are the whole
