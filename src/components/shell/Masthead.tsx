@@ -109,7 +109,7 @@ function RegisterToggle() {
 }
 
 export function Masthead() {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "/";
   const live = useHoneypot((s) => s.sessions.filter((x) => x.status === "live").length);
   const paused = useHoneypot((s) => s.settings.paused);
   const togglePause = useHoneypot((s) => s.togglePause);
@@ -120,8 +120,8 @@ export function Masthead() {
     ) ?? NAV[0];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-rule bg-paper/95 backdrop-blur-[3px]">
-      <div className="flex h-11 items-center gap-3 px-5 lg:px-8">
+    <header className="sticky top-0 z-30 border-b border-rule bg-paper/95 backdrop-blur-[3px] lg:hidden">
+      <div className="flex h-11 items-center gap-3 px-5">
         <Link href="/" className="flex shrink-0 items-baseline gap-2">
           <span className="text-[12.5px] font-medium tracking-[-0.01em] text-ink">
             Honeynet<span className="text-accent">/</span>Ops

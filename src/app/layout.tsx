@@ -3,6 +3,7 @@ import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import { Masthead, Wire } from "@/components/shell/Masthead";
+import { Sidebar } from "@/components/shell/Sidebar";
 import { Toaster } from "@/components/shell/Toaster";
 import { SimEngine } from "@/components/shell/SimEngine";
 import { Boot } from "@/components/ui/Boot";
@@ -38,11 +39,18 @@ export default function RootLayout({
       </head>
       <body>
         <SimEngine />
-        <Masthead />
-        <Wire />
-        <main className="scroll-thin relative mx-auto max-w-[1560px] overflow-x-hidden pb-16">
-          <Boot>{children}</Boot>
-        </main>
+        <div className="flex items-start">
+          <Sidebar />
+          {/* content: the sidebar takes the left rail from lg up, and the
+              mobile bar carries navigation below that */}
+          <div className="min-w-0 flex-1">
+            <Masthead />
+            <Wire />
+            <main className="scroll-thin relative mx-auto max-w-[1560px] overflow-x-hidden pb-16">
+              <Boot>{children}</Boot>
+            </main>
+          </div>
+        </div>
         <Toaster />
       </body>
     </html>

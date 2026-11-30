@@ -127,9 +127,16 @@ In the UI, each agent exposes its **live reasoning trace**, autonomy level and a
 | Density | Generous grouping, no rule on every row | A hairline between every row is a mesh, not a hierarchy |
 | Labels | Plain sentence-case text; mono reserved for numerals | Micro-labels everywhere flatten the page |
 | Motion | 90ms colour transitions, one pulsing ink dot | Calm realtime; disabled under `prefers-reduced-motion` |
-| Chrome | One 44px row: wordmark, surface dropdown, live state, register | The two-row bar wasted vertical space on every page |
+| Chrome | Persistent 196px left rail: wordmark, live state, grouped nav, register. Mobile keeps a 44px bar | Ten destinations need a map, not a row of tabs |
 | Modes | Light default, dusk optional; segmented Day/Dusk control in the masthead and under Controls | No flash; light chosen for long sessions |
 | Time | IST (`Asia/Kolkata`) everywhere | Fixed +05:30 — exact, and no hydration drift |
+
+**Navigation.** A persistent sidebar groups the ten surfaces by intent — *Watch*
+(overview, fleet, engagements), *Investigate* (dossiers, cases, campaigns),
+*Understand* (agents, intel, audit), *Administer* (controls) — with the live
+count and open-dossier count inline. The rail carries the Day/Dusk register at its
+foot. Below `lg` it collapses to a 44px bar with the same destinations in a
+shadcn dropdown.
 
 **shadcn/ui.** The interactive primitives are shadcn components in
 `src/components/ui` (`button`, `dropdown-menu`, `separator`), installed from source
