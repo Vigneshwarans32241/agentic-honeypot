@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 import {
   Activity,
   ClipboardList,
@@ -11,6 +12,8 @@ import {
   Globe2,
   LayoutDashboard,
   Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
   ScrollText,
   Shield,
   SlidersHorizontal,
@@ -18,6 +21,7 @@ import {
 } from "lucide-react";
 import { useHoneypot } from "@/lib/store";
 import { useRegister } from "@/lib/useRegister";
+import { useSidebar } from "@/lib/useSidebar";
 import { Button } from "@/components/ui/button";
 import { Dot } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
@@ -72,41 +76,96 @@ export function Sidebar() {
   const togglePause = useHoneypot((s) => s.togglePause);
   const suspects = useHoneypot((s) => s.suspects.length);
   const { register, set } = useRegister();
+  const { collapsed, toggle } = useSidebar();
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "[" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const el = e.target as HTMLElement | null;
+      if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
+      e.preventDefault();
+      toggle();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [toggle]);
 
   return (
-    <aside className="sticky top-0 hidden h-dvh w-[172px] shrink-0 flex-col border-r border-rule bg-surface-2/40 md:flex xl:w-[196px]">
+    <aside
+      className={cn(
+        "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-rule bg-surface-2/40 transition-[width] duration-150 md:flex",
+        collapsed ? "w-[46px]" : "w-[172px] xl:w-[196px]",
+      )}
+    >
       {/* wordmark */}
-      <div className="flex h-11 shrink-0 items-center border-b border-rule px-4">
-        <Link href="/" className="flex items-baseline gap-1.5">
-          <span className="text-[12.5px] font-medium tracking-[-0.01em] text-ink">
-            Honeynet<span className="text-accent">/</span>Ops
-          </span>
-        </Link>
+      <div
+        className={cn(
+          "flex h-11 shrink-0 items-center border-b border-rule",
+          collapsed ? "justify-center px-1" : "px-3",
+        )}
+      >
+        {collapsed ? null : (
+          <Link href="/" className="flex items-baseline gap-1.5">
+            <span className="text-[12.5px] font-medium tracking-[-0.01em] text-ink">
+              Honeynet<span className="text-accent">/</span>Ops
+            </span>
+          </Link>
+        )}
+        <button
+          type="button"
+          onClick={toggle}
+          title={collapsed ? "Show sidebar ( [ )" : "Hide sidebar ( [ )"}
+          aria-label={collapsed ? "Show sidebar" : "Hide sidebar"}
+          aria-expanded={!collapsed}
+          className={cn(
+            "flex size-6 items-center justify-center text-dim transition-colors hover:text-ink",
+            collapsed ? "" : "ml-auto",
+          )}
+        >
+          {collapsed ? (
+            <PanelLeftOpen className="size-3.5" strokeWidth={1.7} />
+          ) : (
+            <PanelLeftClose className="size-3.5" strokeWidth={1.7} />
+          )}
+        </button>
       </div>
 
       {/* status */}
-      <div className="flex items-center gap-2 border-b border-rule px-4 py-2.5">
+      <div
+        className={cn(
+          "flex items-center border-b border-rule py-2.5",
+          collapsed ? "justify-center px-1" : "gap-2 px-4",
+        )}
+      >
         <Dot tone={paused ? "med" : "ok"} pulse={!paused} />
-        <span className="text-[10.5px] text-dim">
-          {paused ? "Held" : "Live"} · {live}
-        </span>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={togglePause}
-          className="ml-auto h-5 px-1 text-[10px] text-dim"
-        >
-          {paused ? "Resume" : "Hold"}
-        </Button>
+        {collapsed ? null : (
+          <>
+            <span className="text-[10.5px] text-dim">
+              {paused ? "Held" : "Live"} · {live}
+            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={togglePause}
+              className="ml-auto h-5 px-1 text-[10px] text-dim"
+            >
+              {paused ? "Resume" : "Hold"}
+            </Button>
+          </>
+        )}
       </div>
 
       {/* nav */}
-      <nav className="scroll-thin min-h-0 flex-1 overflow-y-auto px-2 py-3">
+      <nav className={cn("scroll-thin min-h-0 flex-1 overflow-y-auto py-3", collapsed ? "px-1" : "px-2")}>
         {GROUPS.map((group) => (
           <div key={group.label} className="mb-4 last:mb-0">
-            <p className="mb-1 px-2 text-[9px] uppercase tracking-[0.12em] text-dim/80">
-              {group.label}
-            </p>
+            {collapsed ? (
+              <div className="mx-1 mb-1.5 h-px bg-rule" />
+            ) : (
+              <p className="mb-1 px-2 text-[9px] uppercase tracking-[0.12em] text-dim/80">
+                {group.label}
+              </p>
+            )}
             <ul>
               {group.items.map(({ href, label, Icon }) => {
                 const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -114,9 +173,12 @@ export function Sidebar() {
                   <li key={href}>
                     <Link
                       href={href}
+                      title={collapsed ? label : undefined}
+                      aria-label={label}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "relative flex h-7 items-center gap-2 px-2 text-[11.5px] transition-colors",
+                        "relative flex h-7 items-center text-[11.5px] transition-colors",
+                        collapsed ? "justify-center px-0" : "gap-2 px-2",
                         active
                           ? "bg-surface text-ink"
                           : "text-muted hover:bg-surface/70 hover:text-ink",
@@ -129,8 +191,8 @@ export function Sidebar() {
                         className={cn("size-3.5 shrink-0", active ? "text-accent" : "text-dim")}
                         strokeWidth={1.7}
                       />
-                      <span className="truncate">{label}</span>
-                      {href === "/suspects" ? (
+                      {collapsed ? null : <span className="truncate">{label}</span>}
+                      {collapsed ? null : href === "/suspects" ? (
                         <span className="tnum ml-auto text-[9.5px] text-dim">{suspects}</span>
                       ) : href === "/sessions" && live > 0 ? (
                         <span className="tnum ml-auto text-[9.5px] text-ok">{live}</span>
@@ -145,8 +207,8 @@ export function Sidebar() {
       </nav>
 
       {/* register */}
-      <div className="shrink-0 border-t border-rule p-2">
-        <div className="flex items-center bg-surface p-[1.5px]">
+      <div className={cn("shrink-0 border-t border-rule", collapsed ? "p-1" : "p-2")}>
+        <div className={cn("flex items-center bg-surface p-[1.5px]", collapsed && "flex-col gap-[1.5px]")}>
           {(
             [
               { id: "light" as const, label: "Day", Icon: Sun },
@@ -160,20 +222,24 @@ export function Sidebar() {
                 type="button"
                 onClick={() => set(id)}
                 aria-pressed={active}
+                title={label}
                 className={cn(
-                  "flex h-6 flex-1 items-center justify-center gap-1 text-[10px] transition-colors",
+                  "flex h-6 items-center justify-center gap-1 text-[10px] transition-colors",
+                  collapsed ? "w-full" : "flex-1",
                   active ? "bg-surface-2 text-ink" : "text-dim hover:text-muted",
                 )}
               >
                 <Icon className="size-[10px]" strokeWidth={1.8} />
-                {label}
+                {collapsed ? null : label}
               </button>
             );
           })}
         </div>
-        <p className="mt-2 px-1 text-[9px] leading-relaxed text-dim/80">
-          Synthetic dataset · v1.0.0
-        </p>
+        {collapsed ? null : (
+          <p className="mt-2 px-1 text-[9px] leading-relaxed text-dim/80">
+            Synthetic dataset · v1.0.0
+          </p>
+        )}
       </div>
     </aside>
   );
